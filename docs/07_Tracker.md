@@ -37,7 +37,7 @@
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **M4-T1** | Responsive Polish & UI State Edge-Case Verification | Done | All 26 files <300 lines (`UploadDemoPanel`, `useWorkspaceTheme`, `useCopilotDrafts`), `EXPIRED`/offline UI states, `tsc`/`eslint`/`next build` 0 errors, & user live test verified (`200 OK`/`201 Created`) |
-| **M4-T2** | Deployment Readiness & Live Smoke Verification | Done | Dual-origin CORS (`localhost` + `127.0.0.1`), `render.yaml`, `smoke_e2e.py` clean-DB boot passed in `4.07s` live Groq (`openai/gpt-oss-20b`) + `4.34s` fallback; `38 passed` pytest & `ruff` clean |
+| **M4-T2** | Deployment Readiness & Live Smoke Verification | Done | Dual-origin CORS (`localhost` + `127.0.0.1`), `render.yaml`, `backend/Dockerfile` + `.dockerignore`, `smoke_e2e.py` clean-DB boot passed in `4.07s` live Groq (`openai/gpt-oss-20b`) + `4.34s` fallback; `38 passed` pytest & `ruff` clean |
 | **M4-T3** | Hackathon README, 3-Minute Demo Script, Pitch & Judge Q&A | To do | Repo root `README.md` |
 
 ---

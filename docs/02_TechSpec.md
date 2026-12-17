@@ -105,7 +105,9 @@ Seller Recovery Copilot/
 │   │   └── test_benchmark_eval.py
 │   ├── pyproject.toml
 │   ├── requirements.txt
-│   └── .env.example
+│   ├── .env.example
+│   ├── .dockerignore
+│   └── Dockerfile
 ├── frontend/
 │   ├── src/
 │   │   ├── app/

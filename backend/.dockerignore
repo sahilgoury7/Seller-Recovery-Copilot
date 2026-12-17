@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+.env.*
+/data/*.db
+/data/*.db-journal
+/data/*.sqlite
+/data/*.sqlite3
+tests/
+scripts/
+.DS_Store
+Thumbs.db
