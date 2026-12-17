@@ -1,0 +1,179 @@
+[
+  {
+    "policy_id": "FK-WT-01",
+    "marketplace": "flipkart",
+    "fulfillment_type": "non_fbf",
+    "discrepancy_type": "WEIGHT_OVERCHARGE",
+    "title": "Flipkart Weight Discrepancy & Slab Dispute Policy",
+    "claim_window_days": 14,
+    "claim_start_event": "Order Delivery / Billing Date",
+    "source_url": "https://seller.flipkart.com/helpcentre",
+    "navigation_path": "Seller Hub > Orders > Settlements / Weight Details > Raise Weight Dispute",
+    "keywords": [
+      "weight",
+      "slab",
+      "shipping fee",
+      "overcharge",
+      "500g",
+      "1kg",
+      "discrepancy",
+      "weighing scale",
+      "dead weight"
+    ],
+    "rule_text": "Flipkart shipping fees for Non-FBF orders are billed in 500g progressive weight slabs across Local, Zonal, and National delivery zones. If the billed shipping slab exceeds both the actual dead weight and volumetric weight of the packed parcel, sellers may submit a weight discrepancy dispute within 14 days of order delivery/billing with clear scale and dimension photos.",
+    "required_evidence": [
+      {
+        "id": "weighing_scale_photo",
+        "label": "Clear photo of the packed shipment on a calibrated digital weighing scale",
+        "required": true
+      },
+      {
+        "id": "shipping_label_photo",
+        "label": "Legible Flipkart shipping label visible alongside the packed parcel",
+        "required": true
+      },
+      {
+        "id": "dimensions_tape_photo",
+        "label": "Measuring tape photos confirming packed Length x Breadth x Height (cm)",
+        "required": true
+      },
+      {
+        "id": "settlement_order_ref",
+        "label": "Order Item ID and settlement deduction snapshot from Flipkart Seller Hub",
+        "required": false
+      }
+    ]
+  },
+  {
+    "policy_id": "FK-WT-02",
+    "marketplace": "flipkart",
+    "fulfillment_type": "non_fbf",
+    "discrepancy_type": "WEIGHT_OVERCHARGE",
+    "title": "Flipkart Volumetric Weight Higher-Of Rule",
+    "claim_window_days": 14,
+    "claim_start_event": "Order Delivery / Billing Date",
+    "source_url": "https://seller.flipkart.com/helpcentre",
+    "navigation_path": "Seller Hub > Finances > Rate Card & Fee Calculator",
+    "keywords": [
+      "volumetric",
+      "dimensions",
+      "length",
+      "breadth",
+      "height",
+      "5000",
+      "chargeable weight",
+      "dead weight"
+    ],
+    "rule_text": "Flipkart calculates chargeable shipping weight as the higher of Dead (Actual) Weight or Volumetric Weight, where Volumetric Weight (kg) = (Length cm x Breadth cm x Height cm) / 5000. Bulky lightweight parcels packaged in oversized boxes are validly billed under their volumetric weight slab.",
+    "required_evidence": [
+      {
+        "id": "dimensions_tape_photo",
+        "label": "Measuring tape photos confirming packed Length x Breadth x Height (cm)",
+        "required": true
+      },
+      {
+        "id": "weighing_scale_photo",
+        "label": "Photo of packed parcel on calibrated digital weighing scale",
+        "required": true
+      }
+    ]
+  },
+  {
+    "policy_id": "FK-COM-01",
+    "marketplace": "flipkart",
+    "fulfillment_type": "non_fbf",
+    "discrepancy_type": "COMMISSION_OVERCHARGE",
+    "title": "Flipkart Category Referral Commission Rate Card Policy",
+    "claim_window_days": 30,
+    "claim_start_event": "Settlement Cycle Date",
+    "source_url": "https://seller.flipkart.com/helpcentre",
+    "navigation_path": "Seller Hub > Help > Contact Seller Support > Finances / Settlements / Commission Queries",
+    "keywords": [
+      "commission",
+      "referral fee",
+      "category",
+      "rate card",
+      "percentage",
+      "selling price",
+      "overcharge"
+    ],
+    "rule_text": "Marketplace commission (referral fee) is computed as an agreed percentage of the item selling price based on the SKU's assigned Flipkart category and seller tier. When settlement deductions reflect a higher commission percentage than the active Rate Card without category reclassification notice, sellers should raise a Finances ticket within 30 days of the settlement cycle.",
+    "required_evidence": [
+      {
+        "id": "rate_card_screenshot",
+        "label": "Screenshot of active Category Rate Card % from Flipkart Seller Hub",
+        "required": true
+      },
+      {
+        "id": "settlement_csv_snippet",
+        "label": "Settlement report breakdown showing Order Item ID and deducted commission",
+        "required": true
+      },
+      {
+        "id": "listing_category_proof",
+        "label": "SKU catalog vertical/category mapping screenshot from My Listings",
+        "required": true
+      }
+    ]
+  },
+  {
+    "policy_id": "FK-COM-02",
+    "marketplace": "flipkart",
+    "fulfillment_type": "non_fbf",
+    "discrepancy_type": "COMMISSION_OVERCHARGE",
+    "title": "Flipkart Settlement Cycle Fee Query & Escalation Guidelines",
+    "claim_window_days": 30,
+    "claim_start_event": "Settlement Cycle Date",
+    "source_url": "https://seller.flipkart.com/helpcentre",
+    "navigation_path": "Seller Hub > Payments > Previous Settlements > Contact Support",
+    "keywords": [
+      "settlement",
+      "fee query",
+      "finances",
+      "ticket",
+      "fixed fee",
+      "collection fee",
+      "reconciliation"
+    ],
+    "rule_text": "All marketplace fee reconciliation discrepancies (commission variance, fixed fee, or collection fee mismatches) must reference the exact Order Item ID and settlement payout cycle date when filing under Finances / Commission Queries within 30 days.",
+    "required_evidence": [
+      {
+        "id": "settlement_csv_snippet",
+        "label": "Settlement report breakdown showing Order Item ID and deducted fee",
+        "required": true
+      },
+      {
+        "id": "tax_invoice_copy",
+        "label": "Order tax invoice showing item selling price and category",
+        "required": false
+      }
+    ]
+  },
+  {
+    "policy_id": "FK-GST-01",
+    "marketplace": "flipkart",
+    "fulfillment_type": "non_fbf",
+    "discrepancy_type": "GENERAL_TAX",
+    "title": "18% GST on Flipkart Marketplace Service Fees",
+    "claim_window_days": 30,
+    "claim_start_event": "Settlement Cycle Date",
+    "source_url": "https://seller.flipkart.com",
+    "navigation_path": "Seller Hub > Reports > GST Tax Invoices",
+    "keywords": [
+      "gst",
+      "18%",
+      "tax",
+      "input tax credit",
+      "itc",
+      "marketplace fees"
+    ],
+    "rule_text": "Flipkart levies 18% Goods and Services Tax (GST) on all marketplace service fees (Commission, Fixed, Shipping, and Collection fees). When a base shipping or commission fee is overcharged, the seller's net payout loss includes the proportional 18% GST deducted on that excess amount.",
+    "required_evidence": [
+      {
+        "id": "gst_credit_note_check",
+        "label": "Verify GST fee invoice alignment alongside settlement deduction",
+        "required": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "marketplace": "flipkart",
+  "fulfillment_type": "non_fbf",
+  "gst_rate_pct": 18.0,
+  "volumetric_divisor": 5000,
+  "rounding_tolerance_inr": 1.0,
+  "tier_multipliers": {
+    "bronze": 1.0,
+    "silver": 0.95,
+    "gold": 0.9,
+    "platinum": 0.85
+  },
+  "shipping_slabs_ex_gst": [
+    {
+      "label": "0-500g",
+      "min_g": 0,
+      "max_g": 500,
+      "rates": {
+        "local": 44.0,
+        "zonal": 55.0,
+        "national": 65.0
+      }
+    },
+    {
+      "label": "501-1000g",
+      "min_g": 501,
+      "max_g": 1000,
+      "rates": {
+        "local": 68.0,
+        "zonal": 113.0,
+        "national": 115.0
+      }
+    },
+    {
+      "label": "1001-1500g",
+      "min_g": 1001,
+      "max_g": 1500,
+      "rates": {
+        "local": 92.0,
+        "zonal": 140.0,
+        "national": 155.0
+      }
+    },
+    {
+      "label": "1501-2000g",
+      "min_g": 1501,
+      "max_g": 2000,
+      "rates": {
+        "local": 112.0,
+        "zonal": 165.0,
+        "national": 185.0
+      }
+    }
+  ],
+  "additional_500g_rates_ex_gst": {
+    "local": 15.0,
+    "zonal": 20.0,
+    "national": 25.0
+  },
+  "category_commissions_pct": {
+    "mobile_accessories": 12.0,
+    "fashion_apparel": 14.0,
+    "home_kitchen": 11.0,
+    "beauty_personal_care": 10.0,
+    "books_stationery": 6.0,
+    "electronics_small": 9.0,
+    "general_merchandise": 12.0
+  }
+}

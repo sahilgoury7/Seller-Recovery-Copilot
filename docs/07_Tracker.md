@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 1 (`M1-T1` Done; ready for `M1-T2`).
+**Current Phase:** Phase 2 Execution — Milestone 1 (`M1-T2` Done; ready for `M1-T3`).
 
 ---
 
@@ -12,7 +12,7 @@
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **M1-T1** | Project Scaffolding & Env Setup (`backend/`, `/api/v1/health`) | Done | Verified `pytest` (2 passed), `ruff check` clean, live `uvicorn` `/api/v1/health` returned `200 OK` |
-| **M1-T2** | Flipkart Reference Data (`claim_start_event`, `source_url`) & 12-Order Sample Dataset | To do | Anchored around `2026-12-17` with volumetric guard cases |
+| **M1-T2** | Flipkart Reference Data (`claim_start_event`, `source_url`) & 12-Order Sample Dataset | Done | Verified 5/5 `pytest` & `ruff` clean (`flipkart_rate_card.json`, `flipkart_policies.json`, 12-order CSVs) |
 | **M1-T3** | SQLite Schema & Repository Layer | To do | Stdlib `sqlite3`, parameterized queries |
 | **M1-T4** | CSV/XLSX Ingestion & Alias Normalizer | To do | Supports `.csv` and `.xlsx` up to 5MB / 5,000 rows |
 | **M1-T5** | Deterministic Pandas Reconciliation & Deadline Engine | To do | 18% GST separation, `₹1.00` tolerance, `INSUFFICIENT_EVIDENCE` guard, 14d/30d windows |
