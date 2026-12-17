@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     groq_api_key: str = ""
     groq_primary_model: str = "openai/gpt-oss-20b"
-    groq_fallback_model: str = "llama-3.1-8b-instant"
+    groq_fallback_model: str = "qwen/qwen3.8-27b"
     groq_timeout_seconds: int = 12
     max_upload_mb: int = 5
     app_brand_name: str = "Seller Recovery Copilot"

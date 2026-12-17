@@ -169,7 +169,7 @@ All endpoints return JSON (`application/json`) except file export (`text/csv`). 
 - **Authentication:** `GROQ_API_KEY` loaded from `backend/.env` via `pydantic-settings` / `python-dotenv`.
 - **Model Fallback Chain (Configurable in `.env`):**
   1. `GROQ_PRIMARY_MODEL` (default: `openai/gpt-oss-20b` — fast 1,000 tps open-weight reasoning model on Groq free tier)
-  2. `GROQ_FALLBACK_MODEL` (default: `llama-3.1-8b-instant` or `llama-3.3-70b-versatile` depending on account quota)
+  2. `GROQ_FALLBACK_MODEL` (default: `qwen/qwen3.8-27b`, or `openai/gpt-oss-120b` depending on active Groq Console free-tier roster)
   3. **Deterministic Template Fallback:** If `GROQ_API_KEY` is blank, network fails, or Groq returns `429 Too Many Requests` / timeout (>12s), `draft_generator.py` seamlessly constructs a clean structured English ticket + Hinglish explanation + policy checklist using the exact Python math & retrieved policy clause, returning `generation_source: "template_fallback"` so the demo never breaks.
 - **Prompt Caching / Token Budget Guard:**
   - Prompts include **only** the single disputed order's verified numbers + top 1–2 retrieved policy snippets (~600 input tokens, max 650 output tokens), staying well under Groq free-tier TPM (~8,000 TPM) and TPD (~200,000 TPD) limits.
@@ -187,7 +187,7 @@ DATABASE_PATH=./data/recovery_copilot.db
 CORS_ORIGINS=http://localhost:3000
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_PRIMARY_MODEL=openai/gpt-oss-20b
-GROQ_FALLBACK_MODEL=llama-3.1-8b-instant
+GROQ_FALLBACK_MODEL=qwen/qwen3.8-27b
 GROQ_TIMEOUT_SECONDS=12
 MAX_UPLOAD_MB=5
 APP_BRAND_NAME=Seller Recovery Copilot

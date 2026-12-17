@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 2 (`M2-T1` Done; ready for `M2-T2`).
+**Current Phase:** Phase 2 Execution — Milestone 2 (`M2-T2` Done; ready for `M2-T3`).
 
 ---
 
@@ -21,7 +21,7 @@
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **M2-T1** | Metadata-Filtered BM25 Policy Retriever | Done | Verified 29/29 `pytest` & `ruff` clean (`policy_rag.py` strict metadata isolation + Okapi BM25) |
-| **M2-T2** | Groq Draft Generator + Fallback Chain | To do | Primary -> Fallback -> Deterministic Template Fallback |
+| **M2-T2** | Groq Draft Generator + Fallback Chain | Done | Verified 33/33 `pytest`, `ruff` clean, + live Groq `openai/gpt-oss-20b` & fallback `qwen/qwen3.8-27b` |
 | **M2-T3** | Audit, Draft, Status, CSV Export & Claim Package Endpoints | To do | Includes SQLite draft caching, `.txt` Claim Pack, & CSV formula guard |
 | **M2-T4** | Backend Lint, Benchmark Eval & Full Pytest Verification | To do | `ruff check`, `pytest`, + `test_benchmark_eval.py` |
 
@@ -53,6 +53,7 @@
 | 2026-12-17 | **Bilingual Output Split** | Seller Hub ticket drafts stay formal **English** (for ticket acceptance), while seller explanations support **Hinglish / English** toggle. |
 | 2026-12-17 | **Hybrid Upgrade (ChatGPT Doc Comparison)** | Adopted conservative "Estimated Potential Recoverable" framing, `INSUFFICIENT_EVIDENCE` / `VERIFIED_ELIGIBLE` states, `claim_start_event` + policy `source_url`, downloadable `.txt` Claim Pack, and deterministic benchmark eval suite. Rejected `LangGraph + ChromaDB + Gemini Embeddings + Streamlit + Ragas` to keep ₹0 single-key Groq budget, Python 3.14 safety, and pro-level Next.js UI. |
 | 2026-12-17 | **Multi-Hackathon White-Label & Local Dev Docs** | Added env-driven branding (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_HACKATHON_BADGE`, `GROQ_CUSTOM_PROMPT_ADDON`) so 2–3 hackathon deployments need only `.env` / branch overrides; `docs/08_DeveloperGuide.md` will be kept strictly local via `.gitignore` and never pushed to GitHub (`https://github.com/sahilgoury7/Seller-Recovery-Copilot.git`). |
+| 2026-12-17 | **Groq Live Model Roster Verification** | Probed live Groq Console models: updated default `GROQ_FALLBACK_MODEL` from deprecated `llama-3.1-8b-instant` (404) to `qwen/qwen3.8-27b` alongside `openai/gpt-oss-20b` (primary) and `openai/gpt-oss-120b`. |
 
 ---
 
