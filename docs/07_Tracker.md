@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 3 (`M3-T3` Done; ready for `M3-T4`).
+**Current Phase:** Phase 2 Execution — Milestone 3 COMPLETE (waiting for user confirmation before M4-T1).
 
 ---
 
@@ -31,7 +31,7 @@
 | **M3-T1** | Next.js 16 + Tailwind CSS v4 Setup, Light/Dark Tokens & Typed API Client | Done | Verified `tsc --noEmit`, `eslint`, & `next build` (`16.5.3 Turbopack`) 0 errors |
 | **M3-T2** | Sidebar (3 Views + Theme Toggle), TopNav & Split Upload/Demo Screen | Done | Verified `tsc`, `eslint`, & `next build` clean (`Sidebar`, `TopNav`, `UploadAuditView`, `useAuditWorkspace`) |
 | **M3-T3** | Deadline Alert Banner, Bento KPIs (Mini-Bars), Filters & Joined Orders Table | Done | Verified `tsc`, `eslint`, & `next build` clean (`DeadlineAlertBanner`, `KpiGrid`, `FilterBar`, `DiscrepancyTable`) |
-| **M3-T4** | Slide-Over Claim Copilot Drawer & Toast Feedback | To do | Side-by-side `Expected` vs `Billed` + GST bar, `OI9006` switcher, toast |
+| **M3-T4** | Slide-Over Claim Copilot Drawer & Toast Feedback | Done | Sections A-E (`DrawerMathSection`, `DrawerPolicySection`, `DrawerClaimSections`, `DraftDrawer`), `OI9006` 2-claim switcher, toast & `tsc`/`eslint`/`next build` verified |
 
 ### Milestone 4: End-to-End Testing, Polish, Deploy Config & Pitch README
 | Task ID | Task Title | Status | Notes |

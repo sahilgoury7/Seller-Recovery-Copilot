@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckCircle2, X } from "lucide-react";
+import { Check, CheckCircle2 } from "lucide-react";
 
 import { DeadlineAlertBanner } from "@/components/features/DeadlineAlertBanner";
 import { DiscrepancyTable } from "@/components/features/DiscrepancyTable";
+import { DraftDrawer } from "@/components/features/DraftDrawer";
 import { FilterBar } from "@/components/features/FilterBar";
 import { KpiGrid } from "@/components/features/KpiGrid";
 import { UploadAuditView } from "@/components/features/UploadAuditView";
 import { Sidebar } from "@/components/layouts/Sidebar";
 import { TopNav } from "@/components/layouts/TopNav";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useAuditWorkspace } from "@/hooks/useAuditWorkspace";
 
@@ -114,33 +114,21 @@ export default function HomePage() {
         </main>
       </div>
 
-      {/* M3-T3 Temporary Selection Preview Shell (Replaced by full DraftDrawer in M3-T4) */}
-      {ws.selectedEntry && (
-        <div className="fixed inset-y-0 right-0 z-40 w-full sm:w-[440px] border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl flex flex-col justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <div>
-                <p className="text-xs font-mono text-[var(--text-muted)]">
-                  {ws.selectedEntry.order.sku}
-                </p>
-                <h3 className="text-base font-bold">
-                  {ws.selectedEntry.order.order_item_id} — {ws.selectedEntry.order.product_title}
-                </h3>
-              </div>
-              <Button variant="ghost" size="sm" onClick={ws.closeCopilot} aria-label="Close">
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {ws.selectedEntry.order.verdict_reason}
-            </p>
-          </div>
-          <p className="text-xs text-[var(--text-muted)]">
-            Full Claim Copilot Drawer (Math Proof, Policy RAG, Groq Draft &amp; Checklist) lands in
-            next task M3-T4.
-          </p>
-        </div>
-      )}
+      <DraftDrawer
+        entry={ws.selectedEntry}
+        selectedDiscrepancyId={ws.selectedDiscrepancyId}
+        draftsById={ws.draftsById}
+        isLoadingDraft={ws.isLoadingDraft}
+        draftError={ws.draftError}
+        isUpdatingStatus={ws.isUpdatingStatus}
+        lang={ws.lang}
+        onChangeLang={ws.setLang}
+        onSelectDiscrepancy={ws.selectDiscrepancy}
+        onLoadDraft={ws.loadDraft}
+        onUpdateDiscrepancy={ws.updateDiscrepancy}
+        onClose={ws.closeCopilot}
+        onShowToast={ws.showToast}
+      />
 
       {ws.toastMessage && (
         <div

@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import {
   ApiClientError,
+  generateOrGetDraft,
   getAuditDetail,
   getHealth,
   listAudits,
+  patchDiscrepancyStatus,
   runSampleAudit,
   uploadAudit,
 } from "@/services/apiClient";
@@ -14,6 +16,8 @@ import type {
   AuditDetailResponse,
   AuditSummary,
   DiscrepancyItem,
+  DiscrepancyStatusPatchRequest,
+  DraftGenerationResponse,
   HealthResponse,
   OrderWithDiscrepancies,
   SellerTier,
@@ -66,6 +70,11 @@ export function useAuditWorkspace() {
   const [activeAudit, setActiveAudit] = useState<AuditDetailResponse | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [selectedDiscrepancyId, setSelectedDiscrepancyId] = useState<string | null>(null);
+
+  const [draftsById, setDraftsById] = useState<Record<string, DraftGenerationResponse>>({});
+  const [isLoadingDraft, setIsLoadingDraft] = useState<boolean>(false);
+  const [draftError, setDraftError] = useState<string>("");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState<boolean>(false);
 
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [isLoadingAudit, setIsLoadingAudit] = useState<boolean>(false);
@@ -140,6 +149,8 @@ export function useAuditWorkspace() {
   const resetTableSelection = useCallback(() => {
     setSelectedOrderId(null);
     setSelectedDiscrepancyId(null);
+    setDraftsById({});
+    setDraftError("");
     setSearchQuery("");
     setTableFilter("ALL");
   }, []);
@@ -244,22 +255,88 @@ export function useAuditWorkspace() {
     }));
   }, [activeAudit]);
 
+  const loadDraft = useCallback(
+    async (discrepancyId: string, regenerate = false) => {
+      if (!regenerate && draftsById[discrepancyId]) return;
+      setIsLoadingDraft(true);
+      setDraftError("");
+      try {
+        const resp = await generateOrGetDraft(discrepancyId, regenerate);
+        setDraftsById((prev) => ({ ...prev, [discrepancyId]: resp }));
+        if (regenerate) {
+          showToast("Regenerated complaint draft");
+        }
+      } catch (err: unknown) {
+        setDraftError(
+          err instanceof Error ? err.message : "Could not generate policy draft."
+        );
+      } finally {
+        setIsLoadingDraft(false);
+      }
+    },
+    [draftsById, showToast]
+  );
+
+  const selectDiscrepancy = useCallback(
+    (discrepancyId: string) => {
+      setSelectedDiscrepancyId(discrepancyId);
+      setDraftError("");
+      void loadDraft(discrepancyId, false);
+    },
+    [loadDraft]
+  );
+
+  const updateDiscrepancy = useCallback(
+    async (discrepancyId: string, patch: DiscrepancyStatusPatchRequest) => {
+      setIsUpdatingStatus(true);
+      try {
+        const updated = await patchDiscrepancyStatus(discrepancyId, patch);
+        setActiveAudit((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            discrepancies: prev.discrepancies.map((d) =>
+              d.discrepancy_id === discrepancyId ? updated : d
+            ),
+          };
+        });
+        setDraftsById((prev) => {
+          const existing = prev[discrepancyId];
+          if (!existing) return prev;
+          return { ...prev, [discrepancyId]: { ...existing, discrepancy: updated } };
+        });
+        if (patch.status) {
+          showToast(`Updated ${updated.order_item_id} status to ${updated.status}`);
+        } else {
+          showToast("Evidence checklist saved");
+        }
+      } catch (err: unknown) {
+        showToast(err instanceof Error ? err.message : "Could not save status. Retry.");
+      } finally {
+        setIsUpdatingStatus(false);
+      }
+    },
+    [showToast]
+  );
+
   const openOrderCopilot = useCallback(
     (orderId: string, discrepancyId?: string) => {
       setSelectedOrderId(orderId);
-      if (discrepancyId) {
-        setSelectedDiscrepancyId(discrepancyId);
-        return;
-      }
+      setDraftError("");
       const match = joinedOrders.find((item) => item.order.id === orderId);
-      setSelectedDiscrepancyId(match?.discrepancies[0]?.discrepancy_id ?? null);
+      const targetId = discrepancyId ?? match?.discrepancies[0]?.discrepancy_id ?? null;
+      setSelectedDiscrepancyId(targetId);
+      if (targetId) {
+        void loadDraft(targetId, false);
+      }
     },
-    [joinedOrders]
+    [joinedOrders, loadDraft]
   );
 
   const closeCopilot = useCallback(() => {
     setSelectedOrderId(null);
     setSelectedDiscrepancyId(null);
+    setDraftError("");
   }, []);
 
   const selectedEntry = useMemo<OrderWithDiscrepancies | null>(() => {
@@ -287,12 +364,17 @@ export function useAuditWorkspace() {
     healthError,
     recentAudits,
     activeAudit,
-    setActiveAudit,
     joinedOrders,
     selectedEntry,
     selectedOrderId,
     selectedDiscrepancyId,
-    setSelectedDiscrepancyId,
+    selectDiscrepancy,
+    draftsById,
+    isLoadingDraft,
+    draftError,
+    isUpdatingStatus,
+    loadDraft,
+    updateDiscrepancy,
     openOrderCopilot,
     closeCopilot,
     filedCount,
