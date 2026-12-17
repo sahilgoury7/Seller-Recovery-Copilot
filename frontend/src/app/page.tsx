@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2 } from "lucide-react";
 
 import { DeadlineAlertBanner } from "@/components/features/DeadlineAlertBanner";
 import { DiscrepancyTable } from "@/components/features/DiscrepancyTable";
@@ -11,6 +11,7 @@ import { KpiGrid } from "@/components/features/KpiGrid";
 import { UploadAuditView } from "@/components/features/UploadAuditView";
 import { Sidebar } from "@/components/layouts/Sidebar";
 import { TopNav } from "@/components/layouts/TopNav";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useAuditWorkspace } from "@/hooks/useAuditWorkspace";
 
@@ -45,6 +46,23 @@ export default function HomePage() {
         />
 
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5">
+          {ws.healthError && !ws.health && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger)]"
+            >
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>
+                  Backend API unreachable on port 8000 — start FastAPI server and retry ({ws.healthError}).
+                </span>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => void ws.retryConnection()}>
+                Retry Connection
+              </Button>
+            </div>
+          )}
+
           {ws.isInitializing ? (
             <Card className="p-6 space-y-3 animate-pulse">
               <div className="h-5 w-48 rounded bg-[var(--bg-subtle)]" />

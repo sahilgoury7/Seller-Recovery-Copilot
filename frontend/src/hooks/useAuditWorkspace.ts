@@ -1,28 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useCopilotDrafts } from "@/hooks/useCopilotDrafts";
+import {
+  joinOrdersWithDiscrepancies,
+  useWorkspaceTheme,
+  type ThemeMode,
+} from "@/hooks/useWorkspaceTheme";
 import {
   ApiClientError,
-  generateOrGetDraft,
   getAuditDetail,
   getHealth,
   listAudits,
-  patchDiscrepancyStatus,
   runSampleAudit,
   uploadAudit,
 } from "@/services/apiClient";
 import type {
   AuditDetailResponse,
   AuditSummary,
-  DiscrepancyItem,
-  DiscrepancyStatusPatchRequest,
-  DraftGenerationResponse,
   HealthResponse,
   OrderWithDiscrepancies,
   SellerTier,
 } from "@/types/audit";
 
+export type { ThemeMode };
 export type WorkspaceView = "overview" | "upload" | "filed";
 export type TableFilter =
   | "ALL"
@@ -32,32 +34,9 @@ export type TableFilter =
   | "NEEDS_WEIGHT"
   | "FILED";
 export type ExplanationLang = "hinglish" | "english";
-export type ThemeMode = "light" | "dark";
-
-const THEME_STORAGE_KEY = "src_theme";
-const themeListeners = new Set<() => void>();
-
-function subscribeTheme(listener: () => void): () => void {
-  themeListeners.add(listener);
-  return () => {
-    themeListeners.delete(listener);
-  };
-}
-
-function getThemeSnapshot(): ThemeMode {
-  return window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
-}
-
-function getServerThemeSnapshot(): ThemeMode {
-  return "light";
-}
 
 export function useAuditWorkspace() {
-  const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot
-  );
+  const { theme, toggleTheme } = useWorkspaceTheme();
   const [lang, setLang] = useState<ExplanationLang>("hinglish");
   const [activeView, setActiveView] = useState<WorkspaceView>("upload");
   const [tableFilter, setTableFilter] = useState<TableFilter>("ALL");
@@ -68,13 +47,6 @@ export function useAuditWorkspace() {
 
   const [recentAudits, setRecentAudits] = useState<AuditSummary[]>([]);
   const [activeAudit, setActiveAudit] = useState<AuditDetailResponse | null>(null);
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [selectedDiscrepancyId, setSelectedDiscrepancyId] = useState<string | null>(null);
-
-  const [draftsById, setDraftsById] = useState<Record<string, DraftGenerationResponse>>({});
-  const [isLoadingDraft, setIsLoadingDraft] = useState<boolean>(false);
-  const [draftError, setDraftError] = useState<string>("");
-  const [isUpdatingStatus, setIsUpdatingStatus] = useState<boolean>(false);
 
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [isLoadingAudit, setIsLoadingAudit] = useState<boolean>(false);
@@ -89,22 +61,20 @@ export function useAuditWorkspace() {
     toastTimerRef.current = setTimeout(() => setToastMessage(""), 2800);
   }, []);
 
+  const copilot = useCopilotDrafts({ setActiveAudit, showToast });
+  const {
+    resetDraftSelection,
+    setSelectedOrderId,
+    setSelectedDiscrepancyId,
+    setDraftError,
+    loadDraft: loadCopilotDraft,
+    selectedOrderId: copilotOrderId,
+  } = copilot;
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = getThemeSnapshot() === "light" ? "dark" : "light";
-    window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    for (const listener of themeListeners) {
-      listener();
-    }
   }, []);
 
   const refreshHistory = useCallback(async (): Promise<AuditSummary[]> => {
@@ -113,24 +83,40 @@ export function useAuditWorkspace() {
     return listRes.audits;
   }, []);
 
+  const syncWorkspaceState = useCallback(async (isMounted?: () => boolean) => {
+    const [healthRes, listRes] = await Promise.all([getHealth(), listAudits()]);
+    if (isMounted && !isMounted()) return;
+    setHealth(healthRes);
+    setHealthError("");
+    setRecentAudits(listRes.audits);
+    if (listRes.audits.length > 0) {
+      const detail = await getAuditDetail(listRes.audits[0].audit_id);
+      if (isMounted && !isMounted()) return;
+      setActiveAudit(detail);
+      setActiveView("overview");
+    } else {
+      setActiveView("upload");
+    }
+  }, []);
+
+  const retryConnection = useCallback(async () => {
+    setIsInitializing(true);
+    try {
+      await syncWorkspaceState();
+    } catch (err: unknown) {
+      setHealthError(
+        err instanceof Error ? err.message : "Backend API unreachable on port 8000."
+      );
+    } finally {
+      setIsInitializing(false);
+    }
+  }, [syncWorkspaceState]);
+
   useEffect(() => {
     let mounted = true;
     async function bootstrap() {
       try {
-        const [healthRes, listRes] = await Promise.all([getHealth(), listAudits()]);
-        if (!mounted) return;
-        setHealth(healthRes);
-        setHealthError("");
-        setRecentAudits(listRes.audits);
-
-        if (listRes.audits.length > 0) {
-          const detail = await getAuditDetail(listRes.audits[0].audit_id);
-          if (!mounted) return;
-          setActiveAudit(detail);
-          setActiveView("overview");
-        } else {
-          setActiveView("upload");
-        }
+        await syncWorkspaceState(() => mounted);
       } catch (err: unknown) {
         if (!mounted) return;
         setHealthError(
@@ -144,16 +130,13 @@ export function useAuditWorkspace() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [syncWorkspaceState]);
 
   const resetTableSelection = useCallback(() => {
-    setSelectedOrderId(null);
-    setSelectedDiscrepancyId(null);
-    setDraftsById({});
-    setDraftError("");
+    resetDraftSelection();
     setSearchQuery("");
     setTableFilter("ALL");
-  }, []);
+  }, [resetDraftSelection]);
 
   const loadDemoStore = useCallback(
     async (sellerTier: SellerTier = "bronze", referenceDate?: string) => {
@@ -241,82 +224,9 @@ export function useAuditWorkspace() {
     }
   }, []);
 
-  const joinedOrders = useMemo<OrderWithDiscrepancies[]>(() => {
-    if (!activeAudit) return [];
-    const discByOrder = new Map<string, DiscrepancyItem[]>();
-    for (const disc of activeAudit.discrepancies) {
-      const existing = discByOrder.get(disc.reconciliation_id) ?? [];
-      existing.push(disc);
-      discByOrder.set(disc.reconciliation_id, existing);
-    }
-    return activeAudit.orders.map((order) => ({
-      order,
-      discrepancies: discByOrder.get(order.id) ?? [],
-    }));
-  }, [activeAudit]);
-
-  const loadDraft = useCallback(
-    async (discrepancyId: string, regenerate = false) => {
-      if (!regenerate && draftsById[discrepancyId]) return;
-      setIsLoadingDraft(true);
-      setDraftError("");
-      try {
-        const resp = await generateOrGetDraft(discrepancyId, regenerate);
-        setDraftsById((prev) => ({ ...prev, [discrepancyId]: resp }));
-        if (regenerate) {
-          showToast("Regenerated complaint draft");
-        }
-      } catch (err: unknown) {
-        setDraftError(
-          err instanceof Error ? err.message : "Could not generate policy draft."
-        );
-      } finally {
-        setIsLoadingDraft(false);
-      }
-    },
-    [draftsById, showToast]
-  );
-
-  const selectDiscrepancy = useCallback(
-    (discrepancyId: string) => {
-      setSelectedDiscrepancyId(discrepancyId);
-      setDraftError("");
-      void loadDraft(discrepancyId, false);
-    },
-    [loadDraft]
-  );
-
-  const updateDiscrepancy = useCallback(
-    async (discrepancyId: string, patch: DiscrepancyStatusPatchRequest) => {
-      setIsUpdatingStatus(true);
-      try {
-        const updated = await patchDiscrepancyStatus(discrepancyId, patch);
-        setActiveAudit((prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            discrepancies: prev.discrepancies.map((d) =>
-              d.discrepancy_id === discrepancyId ? updated : d
-            ),
-          };
-        });
-        setDraftsById((prev) => {
-          const existing = prev[discrepancyId];
-          if (!existing) return prev;
-          return { ...prev, [discrepancyId]: { ...existing, discrepancy: updated } };
-        });
-        if (patch.status) {
-          showToast(`Updated ${updated.order_item_id} status to ${updated.status}`);
-        } else {
-          showToast("Evidence checklist saved");
-        }
-      } catch (err: unknown) {
-        showToast(err instanceof Error ? err.message : "Could not save status. Retry.");
-      } finally {
-        setIsUpdatingStatus(false);
-      }
-    },
-    [showToast]
+  const joinedOrders = useMemo<OrderWithDiscrepancies[]>(
+    () => joinOrdersWithDiscrepancies(activeAudit),
+    [activeAudit]
   );
 
   const openOrderCopilot = useCallback(
@@ -327,22 +237,16 @@ export function useAuditWorkspace() {
       const targetId = discrepancyId ?? match?.discrepancies[0]?.discrepancy_id ?? null;
       setSelectedDiscrepancyId(targetId);
       if (targetId) {
-        void loadDraft(targetId, false);
+        void loadCopilotDraft(targetId, false);
       }
     },
-    [joinedOrders, loadDraft]
+    [joinedOrders, loadCopilotDraft, setDraftError, setSelectedDiscrepancyId, setSelectedOrderId]
   );
 
-  const closeCopilot = useCallback(() => {
-    setSelectedOrderId(null);
-    setSelectedDiscrepancyId(null);
-    setDraftError("");
-  }, []);
-
   const selectedEntry = useMemo<OrderWithDiscrepancies | null>(() => {
-    if (!selectedOrderId) return null;
-    return joinedOrders.find((item) => item.order.id === selectedOrderId) ?? null;
-  }, [joinedOrders, selectedOrderId]);
+    if (!copilotOrderId) return null;
+    return joinedOrders.find((item) => item.order.id === copilotOrderId) ?? null;
+  }, [copilotOrderId, joinedOrders]);
 
   const filedCount = useMemo(() => {
     if (!activeAudit) return 0;
@@ -366,17 +270,17 @@ export function useAuditWorkspace() {
     activeAudit,
     joinedOrders,
     selectedEntry,
-    selectedOrderId,
-    selectedDiscrepancyId,
-    selectDiscrepancy,
-    draftsById,
-    isLoadingDraft,
-    draftError,
-    isUpdatingStatus,
-    loadDraft,
-    updateDiscrepancy,
+    selectedOrderId: copilot.selectedOrderId,
+    selectedDiscrepancyId: copilot.selectedDiscrepancyId,
+    selectDiscrepancy: copilot.selectDiscrepancy,
+    draftsById: copilot.draftsById,
+    isLoadingDraft: copilot.isLoadingDraft,
+    draftError: copilot.draftError,
+    isUpdatingStatus: copilot.isUpdatingStatus,
+    loadDraft: copilot.loadDraft,
+    updateDiscrepancy: copilot.updateDiscrepancy,
     openOrderCopilot,
-    closeCopilot,
+    closeCopilot: copilot.closeCopilot,
     filedCount,
     isInitializing,
     isLoadingAudit,
@@ -387,5 +291,6 @@ export function useAuditWorkspace() {
     loadDemoStore,
     submitUpload,
     selectSavedAudit,
+    retryConnection,
   };
 }

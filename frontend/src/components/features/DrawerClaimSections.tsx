@@ -159,21 +159,34 @@ function EvidenceChecklistSection({
           <Button
             variant="secondary"
             size="sm"
-            disabled={isUpdating || discrepancy.status === "READY_TO_FILE"}
+            disabled={
+              isUpdating ||
+              discrepancy.urgency_level === "EXPIRED" ||
+              discrepancy.status === "READY_TO_FILE"
+            }
             onClick={() => void onUpdate({ status: "READY_TO_FILE" })}
           >
-            Mark Ready
+            {discrepancy.urgency_level === "EXPIRED" ? "Window Closed" : "Mark Ready"}
           </Button>
           <Button
             variant="success"
             size="sm"
-            disabled={isUpdating || discrepancy.status === "FILED"}
+            disabled={
+              isUpdating ||
+              discrepancy.urgency_level === "EXPIRED" ||
+              discrepancy.status === "FILED"
+            }
             onClick={() => void onUpdate({ status: "FILED" })}
           >
             {discrepancy.status === "FILED" ? "Filed ✓" : "Mark Filed"}
           </Button>
         </div>
       </div>
+      {discrepancy.urgency_level === "EXPIRED" && (
+        <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
+          Claim window expired — shown for historical reconciliation visibility; marketplace deadline has passed.
+        </p>
+      )}
     </section>
   );
 }
