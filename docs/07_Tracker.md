@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 1 (`M1-T4` Done; ready for `M1-T5`).
+**Current Phase:** Phase 2 Execution — Milestone 1 COMPLETE (`M1-T1`–`M1-T5` Done; waiting for confirmation to start Milestone 2 `M2-T1`).
 
 ---
 
@@ -15,7 +15,7 @@
 | **M1-T2** | Flipkart Reference Data (`claim_start_event`, `source_url`) & 12-Order Sample Dataset | Done | Verified 5/5 `pytest` & `ruff` clean (`flipkart_rate_card.json`, `flipkart_policies.json`, 12-order CSVs) |
 | **M1-T3** | SQLite Schema & Repository Layer | Done | Verified 7/7 `pytest` & `ruff` clean (`schemas.py`, `database.py`, `repository.py`, FK & draft upsert tests) |
 | **M1-T4** | CSV/XLSX Ingestion & Alias Normalizer | Done | Verified 12/12 `pytest` & `ruff` clean (`ingestion.py`, messy headers, `.xlsx`, size/format guards) |
-| **M1-T5** | Deterministic Pandas Reconciliation & Deadline Engine | To do | 18% GST separation, `₹1.00` tolerance, `INSUFFICIENT_EVIDENCE` guard, 14d/30d windows |
+| **M1-T5** | Deterministic Pandas Reconciliation & Deadline Engine | Done | Verified 24/24 `pytest` & `ruff` clean (`reconciliation.py`, `deadline.py`, volumetric & missing-weight guards) |
 
 ### Milestone 2: Policy RAG, Groq AI Copilot & Complete Backend APIs
 | Task ID | Task Title | Status | Notes |
