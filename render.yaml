@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: seller-recovery-copilot-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: ./data/recovery_copilot.db
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_PRIMARY_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_FALLBACK_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_TIMEOUT_SECONDS
+        value: "12"
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: APP_BRAND_NAME
+        value: Seller Recovery Copilot
+      - key: GROQ_CUSTOM_PROMPT_ADDON
+        value: ""

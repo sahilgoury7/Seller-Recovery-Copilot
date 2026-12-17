@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     port: int = 8000
     database_path: str = "./data/recovery_copilot.db"
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     groq_api_key: str = ""
     groq_primary_model: str = "openai/gpt-oss-20b"
     groq_fallback_model: str = "qwen/qwen3.8-27b"
