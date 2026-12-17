@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 1 COMPLETE (`M1-T1`–`M1-T5` Done; waiting for confirmation to start Milestone 2 `M2-T1`).
+**Current Phase:** Phase 2 Execution — Milestone 2 (`M2-T1` Done; ready for `M2-T2`).
 
 ---
 
@@ -20,7 +20,7 @@
 ### Milestone 2: Policy RAG, Groq AI Copilot & Complete Backend APIs
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| **M2-T1** | Metadata-Filtered BM25 Policy Retriever | To do | Lightweight pure-Python BM25 over `flipkart_policies.json` |
+| **M2-T1** | Metadata-Filtered BM25 Policy Retriever | Done | Verified 29/29 `pytest` & `ruff` clean (`policy_rag.py` strict metadata isolation + Okapi BM25) |
 | **M2-T2** | Groq Draft Generator + Fallback Chain | To do | Primary -> Fallback -> Deterministic Template Fallback |
 | **M2-T3** | Audit, Draft, Status, CSV Export & Claim Package Endpoints | To do | Includes SQLite draft caching, `.txt` Claim Pack, & CSV formula guard |
 | **M2-T4** | Backend Lint, Benchmark Eval & Full Pytest Verification | To do | `ruff check`, `pytest`, + `test_benchmark_eval.py` |
