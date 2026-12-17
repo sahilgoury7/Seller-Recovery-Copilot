@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 3 (`M3-T1` Done; ready for `M3-T2`).
+**Current Phase:** Phase 2 Execution — Milestone 3 (`M3-T2` Done; ready for `M3-T3`).
 
 ---
 
@@ -29,7 +29,7 @@
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **M3-T1** | Next.js 16 + Tailwind CSS v4 Setup, Light/Dark Tokens & Typed API Client | Done | Verified `tsc --noEmit`, `eslint`, & `next build` (`16.5.3 Turbopack`) 0 errors |
-| **M3-T2** | Sidebar (3 Views + Theme Toggle), TopNav & Split Upload/Demo Screen | To do | 2-col Upload (`Max 5 MB`) + Highlighted Demo Store card + Recent pills |
+| **M3-T2** | Sidebar (3 Views + Theme Toggle), TopNav & Split Upload/Demo Screen | Done | Verified `tsc`, `eslint`, & `next build` clean (`Sidebar`, `TopNav`, `UploadAuditView`, `useAuditWorkspace`) |
 | **M3-T3** | Deadline Alert Banner, Bento KPIs (Mini-Bars), Filters & Joined Orders Table | To do | Joins `orders[]` + `discrepancies[]`, `WEIGHTS`, `EVIDENCE`, `View / Pack` |
 | **M3-T4** | Slide-Over Claim Copilot Drawer & Toast Feedback | To do | Side-by-side `Expected` vs `Billed` + GST bar, `OI9006` switcher, toast |
 
