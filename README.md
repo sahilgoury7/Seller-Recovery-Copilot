@@ -1,216 +1,348 @@
+<div align="center">
+
 # Seller Recovery Copilot
 
-> **Hisaab Python karega; AI sirf rule dhoondhega aur complaint likhega.**  
-> *An AI-assisted financial audit & dispute-drafting copilot that helps small Indian e-commerce sellers catch Flipkart shipping/weight and commission overcharges, prevent false positives via deterministic Volumetric & 18% GST math, track 14d/30d claim deadlines, verify official policy clauses, and copy evidence-backed Seller Hub complaint drafts in seconds.*
+**Catch Flipkart Shipping & Commission Overcharges in 30 Seconds — With Zero AI Math Hallucination**
+
+> **"Hisaab Python karega; AI sirf rule dhoondhega aur complaint likhega."**
+
+[![Next.js 16](https://img.shields.io/badge/Frontend-Next.js%2016%20%7C%20React%2019-0f172a?style=for-the-badge&logo=nextdotjs)](frontend)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.14-059669?style=for-the-badge&logo=fastapi)](backend)
+[![Tailwind CSS v4](https://img.shields.io/badge/Styling-Tailwind%20CSS%20v4-2563eb?style=for-the-badge&logo=tailwindcss)](frontend/src/app/globals.css)
+[![Groq LPU](https://img.shields.io/badge/AI%20Copilot-Groq%20Free%20Tier-6366f1?style=for-the-badge)](backend/app/services/draft_generator.py)
+[![Tests](https://img.shields.io/badge/Tests-38%20Pytest%20Passing-10b981?style=for-the-badge)](backend/tests)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
+
+[**Live Links & Video**](#-live-demo--links) • [**How It Works**](#-why-it-matters--what-it-solves) • [**Worked Math Proof**](#-what-1-audit-catches-real-numbers) • [**Architecture & APIs**](#-system-architecture) • [**Quick Setup**](#-quick-local-setup) • [**3-Min Demo Script**](#-3-minute-hackathon-demo-script) • [**Judge Q&A**](#-likely-judge-questions--answers)
+
+</div>
 
 ---
 
-## Key Highlights
+## 📌 Live Demo & Links
 
-- **100% Deterministic Financial Math (Zero LLM Hallucination):** Python/Pandas computes Dead vs. Volumetric Weight `(L × B × H) / 5000`, Flipkart 500g slab lookups (`Local` / `Zonal` / `National`), Seller Tier rates (`Bronze`–`Platinum`), Category Commissions, and 18% GST separation.
-- **False-Positive Protection:** Orders legitimately billed on Volumetric Weight (`OI9007`, `OI9008`) are verified safe (`VOLUMETRIC_VERIFIED`) so sellers never damage Seller Hub account health with invalid claims.
-- **Missing-Data Honesty Guard:** Rows lacking SKU dimensions/weights across both settlement and catalog files are flagged `INSUFFICIENT_EVIDENCE` (`OI9010`) — never guessed.
-- **Urgent Claim Deadline Engine:** Automatically tracks **14-day** Weight Dispute windows and **30-day** Commission Dispute windows, sorting `CRITICAL` (`<= 3 days`), `WARNING` (`<= 7 days`), `SAFE`, and historical `EXPIRED` rows.
-- **Metadata-Filtered Policy RAG + Groq AI Copilot:** Strictly isolates Weight vs. Commission Flipkart rules via BM25 retrieval, citing exact Policy IDs (`FK-WT-01`, `FK-COM-01`, `FK-GST-01`) and clickable Seller Hub help links, then drafts:
-  - Formal **English** Seller Support tickets (`Subject` + `Body`)
-  - Simple **Hinglish / English** seller explanations
-  - Interactive **Evidence Checklist** + downloadable **Claim Pack (`.txt`)** + **Claims CSV Export**
-  - Automatic `openai/gpt-oss-20b` → `qwen/qwen3.8-27b` → deterministic `template_fallback` safety chain (verified offline and on `429` limits) + SQLite draft caching.
-- **White-Label Multi-Hackathon Config:** Rebrand app name, tagline, hackathon badge, and LLM system prompt add-ons purely via `.env` variables without editing source code.
+| Resource | Link | Status |
+| :--- | :--- | :--- |
+| **Live Web App (Frontend)** | `Add Vercel Frontend URL here` | Ready for Vercel deploy (`frontend/`) |
+| **Live API & Swagger Docs** | `Add Render / Docker Backend URL + /docs here` | Ready via `render.yaml` & `backend/Dockerfile` |
+| **3-Minute Demo Video** | `Add YouTube Demo Video Link here` | Recording scheduled |
+| **1-Click Try Without Setup** | Built-in **12-order Flipkart Demo Store** inside the app | Verified working (`₹526.28` active recoverable) |
+
+<details>
+<summary><b>📸 UI Screenshots Preview (Drop screenshots into <code>docs/screenshots/</code> after deployment)</b></summary>
+
+1. **Onboarding & Instant Demo Screen (`Upload & Demo`)** — 2-column split with `.csv`/`.xlsx` dropzone, Seller Tier selector, and 1-click Demo Store launcher (Light + Dark modes).
+2. **Audit Overview Dashboard** — Crimson urgent claim banner, 4 Bento KPI cards with Weight-vs-Commission split bar, filter chips with live counts, and 12-order audit table.
+3. **Slide-Over Claim Copilot Drawer (`OI9003`)** — Side-by-side `Expected` vs `Billed` + 18% GST bar, Policy `FK-WT-01` excerpt & Seller Hub link, Hinglish/English toggle, Groq formal ticket draft, and interactive SQLite-persisted evidence checklist.
+
+</details>
 
 ---
 
-## System Architecture
+## 💡 Why It Matters & What It Solves
+
+Small Indian e-commerce sellers on **Flipkart** ship hundreds to thousands of orders every month. In weekly settlement files, tiny billing errors—a **210g phone stand billed at the 1kg slab**, or a **wrong category commission %**—silently drain **₹8,000–₹15,000/month**.
+
+By the time a seller notices inside giant Excel sheets, **Flipkart's strict 14-day Weight Dispute window has already expired**, or the seller gets stuck wondering which policy clause applies and what proof to attach.
+
+| Traditional Manual Auditing / Enterprise Tools | **Seller Recovery Copilot** |
+| :--- | :--- |
+| Manual Excel VLOOKUPs break on volumetric weight & 18% GST | **Deterministic Python/Pandas Engine** checks Dead vs. Volumetric `(L×B×H)/5000`, slabs, tiers, & 18% GST in `<1.5s` |
+| Sends false-positive tickets on bulky-box orders (risks account health) | **Volumetric Guard** verifies legitimate heavy-box charges as `VOLUMETRIC_VERIFIED` (`0%` false positives) |
+| Discovers errors after month-end when claim windows are closed | **SLA Deadline Engine** flags `CRITICAL (≤3d)`, `WARNING (≤7d)`, `SAFE`, and `EXPIRED` rows |
+| Enterprise tools stop at a spreadsheet showing *"where money was cut"* | **Closes the recovery loop:** Math Proof → Exact Policy Citation → Hinglish Clarity → Copy-Ready English Ticket + `.txt` Claim Pack |
+| ₹5,000+/month SaaS fees & heavy LLM token costs | **₹0 Architecture:** SQLite + pure-Python BM25 RAG + Groq Free Tier with offline `template_fallback` |
+
+---
+
+## 🧮 What 1 Audit Catches (Real Numbers from Demo Store)
+
+Instead of letting an LLM guess numbers, every calculation inside the built-in **12-order Flipkart Non-FBF Demo Store** is verified deterministically:
+
+| Case / Order | Scenario Demonstrated | System Verdict | Recoverable (inc. 18% GST) | Why It Matters to Judges |
+| :--- | :--- | :--- | :---: | :--- |
+| **`OI9003`** (`PHN-STND-BLK`) | 210g dead / 128g vol (National) billed at `501-1000g` (₹115) instead of `0-500g` (₹65) | `OVERCHARGED` • **`CRITICAL (1d left)`** | **₹59.00** | Top urgent banner highlights ₹50 base diff + ₹9 GST before tomorrow's 14-day expiry |
+| **`OI9006`** (`BTY-SRM-SET`) | Both shipping weight slab **and** category commission % billed wrong on one order | `OVERCHARGED` • **`2 Claims`** | **₹151.04** | Compound-order pill switcher inside the Copilot Drawer tracks both claims independently |
+| **`OI9007`** (`HOM-CSH-XL`) | 350g cushion in a `35 × 25 × 20 cm` box (`3,500g` volumetric weight) | **`VOLUMETRIC_VERIFIED`** | **₹0.00** | Proves **0 false positives** — prevents sellers from raising invalid tickets |
+| **`OI9010`** (`DEC-LMP-04`) | Missing dead weight & dimensions in both settlement CSV and catalog | **`INSUFFICIENT_EVIDENCE`** | **₹0.00** | **Honesty Guard** — refuses to fabricate weights; asks seller for SKU data |
+| **`OI9009`** (`ELC-SPK-MINI`) | Weight overcharge settled 24+ days ago (14-day window closed) | `OVERCHARGED` • **`EXPIRED`** | *Excluded* | Never inflates KPIs; disables `"Mark Ready"` with clear historical notice |
+| **`OI9011`** (`BKS-DSA-01`) | ₹0.20 shipping rounding variance (within ₹1.00 tolerance) | **`CLEAN`** | **₹0.00** | Avoids noisy micro-disputes under ₹1 tolerance |
+
+> **Conservative Accounting Guarantee:** Total Active Estimated Potential Recoverable = **₹526.28** across 12 orders (excluding expired `OI9009` and incomplete `OI9010`). Figures are framed strictly as advisory estimates—the seller always reviews evidence and submits manually.
+
+---
+
+## 🏗 System Architecture
 
 ```mermaid
 flowchart TD
-    Seller["Seller / Hackathon Judge Browser"] --> UI["Next.js 16 Dashboard (TypeScript + Tailwind v4)"]
-    UI -->|"REST JSON / Multipart Upload"| API["FastAPI Backend (/api/v1)"]
+    Seller["Small Seller / Judge Browser"] --> UI["Next.js 16 Dashboard (TypeScript + Tailwind v4)"]
+    UI -->|"REST JSON / Multipart Upload"| API["FastAPI REST Bridge (/api/v1)"]
 
-    subgraph Core["Deterministic Audit & Storage Core (Python 3.14)"]
-        API --> Ingest["CSV/XLSX Parser & Header Alias Normalizer"]
-        Ingest --> Recon["Pandas Reconciliation (Volumetric, Slab, Commission, 18% GST)"]
-        Recon --> SLA["Claim Deadline Engine (14d Weight / 30d Commission)"]
-        SLA --> DB[("SQLite DB (Audits, Orders, Discrepancies, Drafts)")]
+    subgraph Core["100% Deterministic Audit & Persistence (Python 3.14)"]
+        API --> Ingest["ingestion.py: CSV/XLSX Header Alias Normalizer"]
+        Ingest --> Recon["reconciliation.py: Volumetric, Slabs, Tier, Commission & 18% GST"]
+        Recon --> SLA["deadline.py: 14d Weight / 30d Commission Urgency Engine"]
+        SLA --> DB[("SQLite DB: Audits, Orders, Discrepancies, Draft Cache")]
     end
 
-    subgraph Copilot["Policy Proof & Drafting Layer"]
-        API --> RAG["Metadata-Filtered BM25 Retriever"]
-        RAG --> KB[("flipkart_policies.json")]
-        RAG --> GroqGen["Groq SDK + Template Fallback"]
-        GroqGen -->|"Free-Tier LPU Inference"| Groq["Groq Cloud API"]
+    subgraph Copilot["Policy Proof & Bilingual Drafting Layer"]
+        API --> RAG["policy_rag.py: Metadata-Filtered Okapi BM25 Retriever"]
+        RAG --> KB[("flipkart_policies.json + Source URLs")]
+        RAG --> GroqGen["draft_generator.py: Groq Cascade + Template Fallback"]
+        GroqGen -->|"Free-Tier LPU Inference"| Groq["Groq Cloud (openai/gpt-oss-20b → qwen/qwen3.8-27b)"]
     end
 
     DB --> API
     GroqGen --> DB
 ```
 
+### Core Engineering Principles
+1. **Strict Math Isolation:** Groq receives *pre-computed* Python figures (`expected_amount_inr`, `billed_amount_inr`, `overcharge_amount_inr`, slab strings) and never alters numbers.
+2. **Metadata-Filtered Policy RAG:** Weight disputes retrieve *only* Weight policies (`FK-WT-01`, `FK-WT-02`); Commission disputes retrieve *only* Commission rules (`FK-COM-01`, `FK-COM-02`) — eliminating cross-category citations.
+3. **Bilingual Clarity Split:** Sellers understand the deduction in plain **Hinglish / English** (`explanation_hinglish` / `explanation_en`), while Flipkart Seller Support receives formal, policy-cited **English** (`ticket_subject` + `ticket_body_en`).
+4. **Triple Resilience:** SQLite draft caching (0 tokens on revisit) → `openai/gpt-oss-20b` → `qwen/qwen3.8-27b` → deterministic offline `template_fallback` on `429` / network loss.
+
 ---
 
-## Tech Stack
+## 🛠 Tech Stack
 
-| Layer | Technology | Why |
+| Layer | Technology | Rationale |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Lucide Icons | Responsive Light/Dark Fintech workspace, slide-over Claim Copilot drawer, `tabular-nums` alignment, Vercel-ready |
-| **Backend API** | Python 3.14, FastAPI, Pydantic v2, Uvicorn | Strict REST API bridge, typed schemas, automatic OpenAPI docs at `/docs` |
-| **Reconciliation** | Pandas, OpenPyXL | Exact CSV/XLSX normalization, volumetric guards, 18% GST math, CSV injection neutralization |
-| **Policy RAG** | Metadata-filtered pure-Python Okapi BM25 | Zero vector-DB cost, `<120 MB` container memory footprint, 100% Top-1 policy match |
-| **LLM Inference** | Groq SDK (`openai/gpt-oss-20b` primary, `qwen/qwen3.8-27b` fallback) | Free-tier inference + SQLite caching + deterministic offline template fallback |
-| **Persistence** | SQLite (`sqlite3` stdlib) | Zero-setup persistent storage for audit history, drafts, checklists, and `FILED` workflow state |
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Lucide Icons | Pro SaaS UX, Light/Dark CSS variables, `tabular-nums`, slide-over Copilot Drawer, Vercel-ready |
+| **Backend API** | Python 3.14, FastAPI, Pydantic v2, Uvicorn | Typed REST boundary (frontend never touches SQLite/CSVs directly), OpenAPI `/docs` |
+| **Audit Math** | Pandas, OpenPyXL | Flexible `.csv`/`.xlsx` parsing, exact GST & volumetric calculations, CSV formula-injection neutralization |
+| **Policy RAG** | Metadata Filter + Pure-Python Okapi BM25 | Zero vector-DB cost, `<120 MB` container RAM, `100%` Top-1 citation accuracy |
+| **AI Copilot** | `groq` Python SDK (`openai/gpt-oss-20b`, fallback `qwen/qwen3.8-27b`) | Ultra-fast ₹0 LPU inference with deterministic template fallback |
+| **Database** | SQLite (`sqlite3` stdlib) | Persistent audit runs, cached drafts, interactive checklists, and `FILED` status across reloads |
 
 ---
 
-## Quick Local Setup (Windows / macOS / Linux)
+## 📂 Repository Structure
 
-### 1. Prerequisites
-- **Python 3.12+** (tested on Python 3.14.2)
+```text
+Seller Recovery Copilot/
+├── README.md
+├── LICENSE                            # MIT License
+├── render.yaml                        # 1-click Render Blueprint for FastAPI backend
+├── docs/                              # Architecture, PRD, AppFlow, Schema, Plan, Rules, Tracker
+├── backend/
+│   ├── Dockerfile                     # Production python:3.13-slim non-root container
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── main.py                    # FastAPI app, CORS, lifespan SQLite init
+│   │   ├── config.py                  # Pydantic Settings (Groq, CORS, White-Label brand)
+│   │   ├── db/                        # SQLite DDL schema & parameterized CRUD repository
+│   │   ├── models/schemas.py          # Strict Pydantic v2 contracts
+│   │   ├── routers/                   # /health and /audits + /discrepancies endpoints
+│   │   ├── services/                  # ingestion, reconciliation, deadline, policy_rag, draft_generator
+│   │   └── data/
+│   │       ├── flipkart_rate_card.json
+│   │       ├── flipkart_policies.json
+│   │       └── sample_dataset/        # Built-in 12-order CSVs (settlement + SKU catalog)
+│   ├── scripts/smoke_e2e.py           # Automated clean-DB end-to-end smoke verifier
+│   └── tests/                         # 38 deterministic pytest unit, API & benchmark tests
+└── frontend/
+    ├── .env.example
+    ├── package.json
+    └── src/
+        ├── app/                       # Next.js 16 App Router (page.tsx, layout.tsx, globals.css)
+        ├── components/features/       # UploadAuditView, UploadDemoPanel, DeadlineAlertBanner, KpiGrid,
+        │                              # FilterBar, DiscrepancyTable, DraftDrawer, Drawer*Sections
+        ├── components/layouts/        # Sidebar (3 views + theme switch), TopNav
+        ├── hooks/                     # useAuditWorkspace, useCopilotDrafts, useWorkspaceTheme
+        ├── services/apiClient.ts      # Typed REST wrapper for all FastAPI endpoints
+        ├── types/audit.ts             # Exact TypeScript mirrors of backend Pydantic schemas
+        └── lib/branding.ts            # Env-driven multi-hackathon white-label configuration
+```
+
+---
+
+## 🔌 REST API Reference (`/api/v1`)
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Health check (`status`, `database`, `groq_configured`, `primary_model`, `brand_name`) |
+| `POST` | `/api/v1/audits/sample` | Runs deterministic audit on built-in 12-order Flipkart Demo Store |
+| `POST` | `/api/v1/audits/upload` | Audits uploaded `.csv`/`.xlsx` Settlement + optional SKU Catalog (`multipart/form-data`) |
+| `GET` | `/api/v1/audits` | Lists recent saved audits from SQLite |
+| `GET` | `/api/v1/audits/{audit_id}` | Fetches full reconciliation orders + discrepancies for a saved audit |
+| `POST` | `/api/v1/discrepancies/{discrepancy_id}/draft` | Returns cached or freshly generated Policy Proof + Groq Ticket + Hinglish summary |
+| `PATCH` | `/api/v1/discrepancies/{discrepancy_id}/status` | Persists interactive evidence checkboxes (auto-upgrades `VERIFIED_ELIGIBLE`) & claim status |
+| `GET` | `/api/v1/audits/{audit_id}/export` | Downloads formula-injection-safe `recovery_claims_<audit_id>.csv` |
+| `GET` | `/api/v1/discrepancies/{discrepancy_id}/package` | Downloads ready-to-submit `.txt` Claim Dossier with math, policy, ticket & checklist |
+
+---
+
+## 🚀 Quick Local Setup
+
+### Prerequisites
+- **Python 3.12+** (verified on Python `3.14.2`)
 - **Node.js 20+** and **npm**
-- A free **Groq API Key** from [Groq Console](https://console.groq.com/) *(optional — if omitted, the app seamlessly uses deterministic `template_fallback`)*
+- Free **Groq API Key** from [Groq Console](https://console.groq.com/) *(optional — if omitted, the app runs seamlessly using `template_fallback`)*
 
-### 2. Backend Setup (`backend/`)
+### Option A: Windows PowerShell
 
 ```powershell
+# 1. Backend
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-```
-
-Edit `backend/.env` and add your key:
-
-```env
-GROQ_API_KEY=your_real_groq_api_key_here
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-```
-
-Start the FastAPI backend:
-
-```powershell
+# Edit backend/.env and set GROQ_API_KEY=...
 uvicorn app.main:app --reload --port 8000
 ```
 
-*(API docs available at `http://127.0.0.1:8000/docs` and health check at `http://127.0.0.1:8000/api/v1/health`.)*
-
-### 3. Frontend Setup (`frontend/`)
-
-Open a second terminal:
-
 ```powershell
+# 2. Frontend (new terminal)
 cd frontend
 npm install
 Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+### Option B: macOS / Linux
+
+```bash
+# 1. Backend
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Edit backend/.env and set GROQ_API_KEY=...
+uvicorn app.main:app --reload --port 8000
+```
+
+```bash
+# 2. Frontend (new terminal)
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open **[http://localhost:3000](http://localhost:3000)** (Swagger UI at **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**).
 
 ---
 
-## Multi-Hackathon White-Labeling & Cloud Deploy
+## 🏷 Multi-Hackathon White-Labeling & Cloud Deploy
 
-### Rebrand Without Editing Code
-Override environment variables in `frontend/.env.local` and `backend/.env` (or in Vercel / Render dashboards):
+### Rebrand for Any Hackathon Track Without Editing Code
+Update `.env` / platform environment variables cleanly:
 
-| Variable | File / Service | Purpose |
+| Variable | Where | Purpose |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_APP_NAME` | `frontend/.env.local` | Custom project title across Sidebar, browser tab, and headers |
-| `NEXT_PUBLIC_TAGLINE` | `frontend/.env.local` | Header badge text (default: `Hisaab Python • Proof AI`) |
-| `NEXT_PUBLIC_HACKATHON_BADGE` | `frontend/.env.local` | Optional event/sponsor pill shown in TopNav |
-| `APP_BRAND_NAME` | `backend/.env` | Brand returned by `/api/v1/health` and OpenAPI title |
-| `GROQ_CUSTOM_PROMPT_ADDON` | `backend/.env` | Inject hackathon-specific tone or rubric instructions into Groq drafts |
+| `NEXT_PUBLIC_APP_NAME` | `frontend/.env.local` | Replaces app title across Sidebar, headers, and `<title>` |
+| `NEXT_PUBLIC_TAGLINE` | `frontend/.env.local` | Top badge text (default: `Hisaab Python • Proof AI`) |
+| `NEXT_PUBLIC_HACKATHON_BADGE` | `frontend/.env.local` | Optional track/event badge rendered in TopNav |
+| `APP_BRAND_NAME` | `backend/.env` | FastAPI OpenAPI title & `/api/v1/health` brand |
+| `GROQ_CUSTOM_PROMPT_ADDON` | `backend/.env` | Appends custom hackathon/judge tone instructions into Groq drafts |
 
-### Deployment Options
-- **Backend on Render (Blueprint):** Root `render.yaml` deploys `backend/` cleanly on Render's free Python tier (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-- **Backend via Docker (HF Spaces / Railway / Fly.io):** Use `backend/Dockerfile` + `backend/.dockerignore`:
-  ```powershell
+### Cloud Deployment
+- **Backend on Render:** Connect this repo and deploy via root [`render.yaml`](render.yaml) (set `GROQ_API_KEY` and `CORS_ORIGINS=https://your-app.vercel.app`).
+- **Backend via Docker (HF Spaces / Railway / Fly.io):**
+  ```bash
   cd backend
   docker build -t seller-recovery-api .
   docker run --rm -p 8000:8000 --env-file .env seller-recovery-api
   ```
-- **Frontend on Vercel:** Import repo in Vercel, set Root Directory to `frontend`, and configure `NEXT_PUBLIC_API_BASE_URL` pointing to your live backend URL (add that Vercel URL to backend `CORS_ORIGINS`).
+- **Frontend on Vercel:** Import repo with **Root Directory = `frontend`**, set `NEXT_PUBLIC_API_BASE_URL` to your backend URL, and add your Vercel domain to backend `CORS_ORIGINS`.
 
 ---
 
-## Verification & Quality Checks
+## ✅ Verification & Quality Benchmarks
 
-| Check | Command | Observed Result |
+| Verification Suite | Command | Observed Result |
 | :--- | :--- | :--- |
-| **Backend Tests & Benchmark** | `cd backend; pytest -v` | **38 passed** (Math, Volumetric/GST guards, Deadlines, BM25 RAG, Groq fallbacks, FastAPI endpoints, `100%` precision/recall, `0%` FP, `100%` Top-1 RAG accuracy) |
-| **Backend Lint** | `cd backend; ruff check app tests scripts` | **All checks passed!** |
-| **Frontend Types, Lint & Build** | `cd frontend; npx tsc --noEmit; npm run lint; npm run build` | **0 TypeScript / ESLint errors**, Next.js 16 Turbopack production build clean |
-| **Clean-DB End-to-End Smoke** | `python backend/scripts/smoke_e2e.py` | **Passed in `4.07s`** against live clean boot (`groq_llm` / `openai/gpt-oss-20b`, upload `422` & `201`, checklist persistence, CSV + `.txt` exports) |
+| **Backend Unit, API & Benchmark Eval** | `cd backend && pytest -v` | **`38 passed`** (`100%` detection precision/recall, **`0%` false positives**, **`100%` Top-1 RAG accuracy**) |
+| **Backend Lint** | `cd backend && ruff check app tests scripts` | **`All checks passed!`** |
+| **Frontend Types, Lint & Build** | `cd frontend && npx tsc --noEmit && npm run lint && npm run build` | **0 TypeScript / ESLint errors**, Next.js 16.5.3 Turbopack build clean |
+| **Clean-DB Live Smoke E2E** | `python backend/scripts/smoke_e2e.py` | **Passed in `4.07s`** (live Groq `openai/gpt-oss-20b`, upload `422` + `201`, SQLite persistence, CSV + `.txt` exports) & **`4.34s`** offline `template_fallback` |
 
 ---
 
-## 3-Minute Hackathon Demo Script
+## 🎬 3-Minute Hackathon Demo Script
 
-> **Goal:** Take judges from problem hook → 1-click audit → false-positive proof → live Groq complaint package in under 180 seconds.
+> Follow this exact sequence when recording your YouTube walkthrough or presenting live:
 
-- **0:00 – 0:30 | Hook & Problem**
-  - *"Meet Ramesh, a small Flipkart seller shipping 500 orders a month. Marketplaces silently charge a 1 kg shipping slab on a 350 g parcel or apply a higher commission %—costing ₹8,000–₹15,000 every month. Excel VLOOKUPs miss volumetric weight and 18% GST, while dense English rules cause sellers to miss Flipkart's strict 14-day dispute window."*
-  - *"Our rule: **Hisaab Python karega; AI sirf rule dhoondhega aur complaint likhega.**"*
-
-- **0:30 – 1:10 | 1-Click Demo Store & Deadline Triage**
-  - Open **Upload & Demo** (show drag-drop CSV/XLSX + Seller Tier pills), then click **`Load Flipkart Demo Store`**.
-  - Point to the crimson **Deadline Alert Banner** (*`OI9003 — Expires in 1 day, ₹59.00 at risk`*) and the 4 Bento KPI cards (**₹526.28** Active Estimated Potential Recoverable across 12 orders, **3 Urgent Claims**, **Weight vs. Commission** breakdown, and **2 False-Positives Prevented**).
-
-- **1:10 – 1:50 | False-Positive & Honesty Guards**
-  - Click the **`Volumetric Safe`** filter pill → open **`OI9007`**: show that although dead weight is 350 g, its large box `(35×25×20 / 5000 = 3.5 kg)` makes the 3.5 kg slab *legitimate* — our system protects seller account health by **not** flagging it.
-  - Click **`Needs Weight`** (`OI9010`): show **Missing Input Data (Honesty Guard)** — zero silent guesswork.
-  - Mention **`OI9006`** (`2 claims` badge) demonstrating Weight + Commission dual-discrepancy tracking on a single order.
-
-- **1:50 – 2:35 | Slide-Over Claim Copilot Drawer (`OI9003`)**
-  - Click **`Open OI9003 Now`** in the top banner. Walk through **Sections A–E**:
-    1. **A. Math Proof (Python):** Side-by-side `Expected (0-500g)` vs `Billed (501-1000g)` + `Diff ₹50.00 + 18% GST ₹9.00 = ₹59.00`.
-    2. **B. Policy Proof (RAG):** `FK-WT-01` clause snippet + clickable Seller Hub URL.
-    3. **C. Simple Explanation:** Toggle **`Hinglish | English`** so the seller understands the charge immediately.
-    4. **D. Groq Ticket Draft:** Formal English ticket ready to paste — click **`Copy Ticket`** (dark-slate toast confirms) and show **`Pack .txt`** download.
-    5. **E. Evidence Checklist:** Tick the required photo/label boxes (auto-upgrades eligibility to `VERIFIED_ELIGIBLE`) and click **`Mark Filed`** → reload page to show SQLite persistence.
-
-- **2:35 – 3:00 | Custom Upload, Export & Close**
-  - Briefly show **`Export CSV`** (with Excel formula-injection protection) and **`Upload & Demo`** (`Max 5 MB` CSV/XLSX validation).
-  - Close with positioning: *"Existing enterprise suites charge subscriptions just to report leaks. Seller Recovery Copilot gives every small Indian seller Detection → Deadline Alert → Policy Proof → Ready-to-Send Ticket in 30 seconds."*
+1. **`0:00 – 0:30` | The Hook & Core Rule:**
+   - *"Meet Ramesh, a small Flipkart seller shipping 500 orders a month. Quiet weight-slab errors—charging 1kg shipping on a 210g stand—drain ₹8,000–₹15,000 monthly, and strict 14-day dispute windows expire before he finishes checking Excel."*
+   - *"Our design rule: **Hisaab Python karega; AI sirf rule dhoondhega aur complaint likhega.**"*
+2. **`0:30 – 1:10` | 1-Click Demo Store & Deadline Alert:**
+   - Show the **Upload & Demo** screen (`Max 5 MB` CSV/XLSX dropzone + Light/Dark toggle), then click **`Load Flipkart Demo Store`**.
+   - Highlight the crimson **Deadline Alert Banner** (*`OI9003 — Expires in 1 day, ₹59.00 at risk`*) and KPI cards (**₹526.28** active recoverable, **3 Urgent Claims**, **Weight vs Commission** bar, **2 False-Positives Prevented**).
+3. **`1:10 – 1:50` | Zero False-Positives & Honesty Guard:**
+   - Filter **`Volumetric Safe`** → open **`OI9007`** (350g dead weight inside `35×25×20 cm` box = 3.5kg volumetric) → show why our Volumetric Guard refuses to raise an invalid claim.
+   - Filter **`Needs Weight`** → open **`OI9010`** → show **Missing Input Data (Honesty Guard)** (zero fabricated weights).
+   - Point out **`OI9006` (`2 claims`)** showing dual Weight + Commission audit on one order.
+4. **`1:50 – 2:35` | Slide-Over Claim Copilot Drawer (`OI9003`):**
+   - Click **`Open OI9003 Now`** → walk through **Sections A–E**:
+     - **A. Math Proof:** `Expected 0-500g (₹65)` vs `Billed 501-1000g (₹115)` + `Diff ₹50 + 18% GST ₹9 = ₹59.00`.
+     - **B. Policy Proof:** `FK-WT-01` excerpt + clickable Flipkart Seller Hub URL.
+     - **C. Seller Explanation:** Switch **`Hinglish | English`** live.
+     - **D. Ticket Draft:** Click **`Copy Ticket`** (toast confirms) & show **`Pack .txt`** download.
+     - **E. Evidence Checklist:** Check the required docs (auto-upgrades eligibility to `VERIFIED_ELIGIBLE`) and click **`Mark Filed`** → refresh page to prove SQLite persistence.
+5. **`2:35 – 3:00` | CSV Export & Close:**
+   - Click **`Export CSV`** (formula-injection safe) and close with USP: *"We don't just flag where money was lost—we take a small seller from CSV upload to policy-backed dispute filing in 30 seconds."*
 
 ---
 
-## Pitch Talking Points
+## 🎯 Pitch Talking Points
 
-1. **Deterministic Trust First:** Zero LLM math — Python handles every slab boundary (`500 g` vs `501 g`), volumetric check, 18% GST split, and `₹1.00` rounding tolerance.
-2. **Account-Health Protection:** Actively filters out legitimate volumetric billings (`VOLUMETRIC_VERIFIED`) and missing-dimension rows (`INSUFFICIENT_EVIDENCE`), plus disables filing on closed `EXPIRED` windows.
-3. **Last-Mile Bilingual Actionability:** Small Indian sellers get clarity in Hinglish/English, while Flipkart Seller Support receives crisp, policy-cited formal English tickets.
-4. **Resilient ₹0 Architecture:** Lightweight FastAPI + SQLite + pure-Python BM25 RAG runs under 120 MB RAM on free cloud containers, with automatic Groq fallback + offline deterministic templates.
+- **Zero AI Arithmetic:** Python calculates every slab, volumetric check, tier rate, and 18% GST rupee figure cleanly.
+- **Protects Seller Account Health:** Filters out valid volumetric billings (`VOLUMETRIC_VERIFIED`), skips missing weights (`INSUFFICIENT_EVIDENCE`), and locks expired claim filing (`EXPIRED`).
+- **Built for Bharat:** Explains charges in simple **Hinglish/English** for the seller while formatting crisp **formal English** tickets for Seller Support.
+- **Free-Tier Resilient:** `<120 MB` RAM footprint + SQLite draft caching + automatic Groq-to-template fallback means zero broken demos.
 
 ---
 
-## Likely Judge Questions & Answers
+## ❓ Likely Judge Questions & Answers
 
-**Q1. Why not let an LLM analyze the CSV directly?**  
-LLMs frequently hallucinate arithmetic, forget `L×B×H/5000` volumetric checks, and miscalculate 18% GST over base shipping fees. One wrong rupee figure gets a seller's dispute rejected. Our strict boundary ensures Python computes 100% of numbers deterministically, while BM25 RAG + Groq only retrieves policy citations and drafts language around verified facts.
+<details>
+<summary><b>Click to expand 10 Judge Q&As (Technical, Business & Safety)</b></summary>
 
-**Q2. What happens if Flipkart charges extra because of a bulky box (Volumetric Weight)? Won't this spam Seller Support with false disputes?**  
-No. Our engine calculates `billable_weight = max(dead_weight_g, volumetric_weight_g)` first. Orders like `OI9007` (350 g dead weight, 3,500 g volumetric) are classified `VOLUMETRIC_VERIFIED`, excluded from recoverable totals, and shown with a clear explanation so sellers avoid invalid tickets.
+1. **Why not pass the CSV straight to an LLM?**  
+   LLMs make arithmetic mistakes on `L×B×H/5000` volumetric checks, tier multipliers, and 18% GST. A single wrong rupee figure leads to claim rejection. Python owns 100% of math; RAG + Groq only handle rule citation and drafting around verified Python numbers.
+2. **Won't this spam Seller Support if a light item shipped in a big box?**  
+   No. We compute `max(dead_weight_g, volumetric_weight_g)` first. Orders like `OI9007` (`350g` dead / `3,500g` volumetric) are marked `VOLUMETRIC_VERIFIED`, excluded from recoverable totals, and clearly explained.
+3. **How do you handle messy real-world Flipkart CSV headers?**  
+   `ingestion.py` normalizes headers via flexible alias mapping (`Order Item ID` / `item_id`, `local`/`regional`/`zonal`), reads `.csv` and `.xlsx`, merges optional SKU weight catalogs, and returns structured `422` missing-column feedback.
+4. **Why not auto-submit claims directly into Flipkart Seller Central?**  
+   Auto-submission requires seller credentials, fragile scraping, and CAPTCHA bypassing—violating platform safety and human-in-the-loop control. Sellers always verify photo evidence and submit manually with 1-click copy / `.txt` pack.
+5. **Why pure-Python BM25 instead of ChromaDB / Pinecone / LangChain?**  
+   Our curated policy base is small and structured by category/marketplace. Metadata filtering + Okapi BM25 delivers **100% Top-1 accuracy** with **0 cross-category leaks**, zero vector DB cost, sub-millisecond speed, and `<120 MB` RAM on free containers.
+6. **What happens if Groq returns `429 Too Many Requests` or goes offline during judging?**  
+   Repeated clicks hit SQLite cache (0 tokens). New requests cascade `openai/gpt-oss-20b` → `qwen/qwen3.8-27b` → deterministic `template_fallback`, so drafts still generate cleanly offline with a visible badge.
+7. **Why does Active Recoverable (`₹526.28`) exclude `OI9009` and `OI9010`?**  
+   `OI9009` (`₹59.00`) exceeded its 14-day window (`EXPIRED`), and `OI9010` lacks weight data (`INSUFFICIENT_EVIDENCE`). Conservative accounting keeps KPI figures honest and non-inflated.
+8. **How can this scale to Amazon India and Meesho?**  
+   Rate cards, policies, and column aliases are modular JSON/adapter configurations. Supporting Amazon Easy Ship or Meesho requires only a new column mapper, rate-card JSON, and policy JSON with `marketplace="amazon"` metadata isolation.
+9. **Are CSV exports safe from Excel formula injection?**  
+   Yes. Strings beginning with `=`, `+`, `-`, or `@` are neutralized in `/export` before downloading `recovery_claims_<audit_id>.csv`.
+10. **How did you validate accuracy across all edge cases?**  
+    Our 38-test pytest suite covers 500g vs 501g slab edges, volumetric checks, 18% GST, 14d/30d SLA boundaries (`-1`, `0`, `3`, `4`, `7`, `8` days), RAG isolation, mocked `429` fallbacks, SQLite roundtrips, and benchmark metrics (`100%` precision/recall, `0%` FP).
 
-**Q3. How do you handle real Flipkart settlement CSVs whose columns vary slightly?**  
-`ingestion.py` normalizes headers (stripping whitespace/punctuation/casing) across flexible aliases (e.g., `order_item_id` / `Order Item ID` / `item_id`, `local` / `regional` / `zonal`), supports both `.csv` and `.xlsx`, merges optional SKU Weight/Dimension catalogs cleanly, and returns an actionable `422` listing exact missing columns if a file is malformed.
+</details>
 
-**Q4. Why didn't you auto-submit tickets straight into Flipkart Seller Central?**  
-Auto-submission requires seller portal credentials, brittle browser scraping, and CAPTCHA workarounds—and violates our ethical compliance & human-in-the-loop principle. Instead, sellers always review math, verify physical evidence (weighing scale photo + label), and copy/submit with one click.
+---
 
-**Q5. Why pure-Python BM25 RAG instead of Pinecone/ChromaDB + LangChain?**  
-Our policy knowledge base is structured, curated domain clauses (`Weight`, `Commission`, `GST`). Metadata filtering (`discrepancy_type` + `marketplace`) plus Okapi BM25 achieves **100% Top-1 policy accuracy** with **zero cross-category contamination**, sub-millisecond latency, zero external vector DB cost, and `<120 MB` RAM—avoiding heavy C++/PyTorch container bloat on free tiers.
+## 🗺 Roadmap
 
-**Q6. What happens during a live demo if Groq's free-tier API hits a `429` rate limit or network outage?**  
-First, generated drafts are cached in SQLite so repeat views cost zero API calls. Second, `draft_generator.py` automatically cascades from `openai/gpt-oss-20b` → `qwen/qwen3.8-27b` → a deterministic policy-backed `template_fallback` that produces clean English tickets and Hinglish summaries even offline, clearly badged in the UI.
+- [x] Flipkart Non-FBF Weight Slab + Volumetric + 18% GST + Commission Audit Engine
+- [x] 14d / 30d Claim Deadline Engine & Bilingual Hinglish/English Copilot Drawer
+- [x] SQLite Persistence, Claim Pack (`.txt`), Safe CSV Export, & Render/Docker/Vercel Configs
+- [ ] **Phase 2:** Amazon Easy Ship & Meesho rate-card / column-alias adapters
+- [ ] **Phase 3:** Safe-T / SPF damaged-return claim workflow + automated seller deadline email reminders
 
-**Q7. Why is the total recoverable amount (`₹526.28`) smaller than the sum of all raw mismatches (`OI9009`, `OI9010`)?**  
-Conservative accounting: `OI9009` (`₹59.00`) is past the 14-day window (`EXPIRED`), and `OI9010` lacks SKU dead weight (`INSUFFICIENT_EVIDENCE`). We never inflate KPI numbers with expired or unverified claims, and always label figures as *Estimated Potential Recoverable* without guaranteeing payout.
+---
 
-**Q8. How would you scale this beyond Flipkart Non-FBF to Amazon India and Meesho?**  
-Reconciliation rules, rate cards, and policies are decoupled into JSON adapters (`flipkart_rate_card.json`, `flipkart_policies.json`) and an `OrderIngestionAdapter` + `PolicyRAG` metadata filter (`marketplace="flipkart"`). Adding Amazon Easy Ship or Meesho requires only a column-mapping preset, rate-card JSON, and policy JSON—with zero changes to the UI or workflow engine.
+<div align="center">
 
-**Q9. Can a seller's Excel export run malicious formulas if a SKU title starts with `=` or `+`?**  
-No. Our `/export` endpoint applies CSV formula-injection neutralization, prefixing leading `=`, `+`, `-`, or `@` characters before returning `recovery_claims_<audit_id>.csv`.
+**Built by [Sahil Goury](https://github.com/sahilgoury7)** • [LinkedIn (`Add LinkedIn profile URL here`)](https://www.linkedin.com/)  
+Released under the [MIT License](LICENSE)
 
-**Q10. How did you verify accuracy without manually checking every row?**  
-We built a deterministic pytest suite (**38 tests**) covering 500 g vs 501 g slab boundaries, volumetric weight guards, 18% GST math, 14d/30d deadline boundaries (`-1`, `0`, `3`, `4`, `7`, `8` days), RAG cross-category isolation, mocked `429` fallback chains, SQLite roundtrips, and a benchmark evaluation suite verifying **100% detection precision/recall** and **0% false positives**.
+</div>
