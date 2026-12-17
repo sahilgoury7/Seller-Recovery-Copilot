@@ -20,6 +20,13 @@ import type {
 } from "@/types/audit";
 
 export type WorkspaceView = "overview" | "upload" | "filed";
+export type TableFilter =
+  | "ALL"
+  | "OVERCHARGED"
+  | "URGENT"
+  | "VOLUMETRIC"
+  | "NEEDS_WEIGHT"
+  | "FILED";
 export type ExplanationLang = "hinglish" | "english";
 export type ThemeMode = "light" | "dark";
 
@@ -49,15 +56,19 @@ export function useAuditWorkspace() {
   );
   const [lang, setLang] = useState<ExplanationLang>("hinglish");
   const [activeView, setActiveView] = useState<WorkspaceView>("upload");
+  const [tableFilter, setTableFilter] = useState<TableFilter>("ALL");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string>("");
 
   const [recentAudits, setRecentAudits] = useState<AuditSummary[]>([]);
   const [activeAudit, setActiveAudit] = useState<AuditDetailResponse | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedDiscrepancyId, setSelectedDiscrepancyId] = useState<string | null>(null);
+
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [isLoadingAudit, setIsLoadingAudit] = useState<boolean>(false);
-
   const [auditError, setAuditError] = useState<string>("");
   const [missingColumns, setMissingColumns] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string>("");
@@ -65,19 +76,13 @@ export function useAuditWorkspace() {
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage("");
-    }, 2800);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(""), 2800);
   }, []);
 
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -120,9 +125,7 @@ export function useAuditWorkspace() {
       } catch (err: unknown) {
         if (!mounted) return;
         setHealthError(
-          err instanceof Error
-            ? err.message
-            : "Backend API unreachable on port 8000."
+          err instanceof Error ? err.message : "Backend API unreachable on port 8000."
         );
       } finally {
         if (mounted) setIsInitializing(false);
@@ -134,6 +137,13 @@ export function useAuditWorkspace() {
     };
   }, []);
 
+  const resetTableSelection = useCallback(() => {
+    setSelectedOrderId(null);
+    setSelectedDiscrepancyId(null);
+    setSearchQuery("");
+    setTableFilter("ALL");
+  }, []);
+
   const loadDemoStore = useCallback(
     async (sellerTier: SellerTier = "bronze", referenceDate?: string) => {
       setIsLoadingAudit(true);
@@ -142,6 +152,7 @@ export function useAuditWorkspace() {
       try {
         const detail = await runSampleAudit(sellerTier, referenceDate);
         setActiveAudit(detail);
+        resetTableSelection();
         setActiveView("overview");
         await refreshHistory();
         showToast("Flipkart Demo Store audited (12 orders)");
@@ -156,7 +167,7 @@ export function useAuditWorkspace() {
         setIsLoadingAudit(false);
       }
     },
-    [refreshHistory, showToast]
+    [refreshHistory, resetTableSelection, showToast]
   );
 
   const submitUpload = useCallback(
@@ -172,6 +183,7 @@ export function useAuditWorkspace() {
       try {
         const detail = await uploadAudit(params);
         setActiveAudit(detail);
+        resetTableSelection();
         setActiveView("overview");
         await refreshHistory();
         showToast(`Audit completed for ${params.settlementFile.name}`);
@@ -186,7 +198,7 @@ export function useAuditWorkspace() {
         setIsLoadingAudit(false);
       }
     },
-    [refreshHistory, showToast]
+    [refreshHistory, resetTableSelection, showToast]
   );
 
   const selectSavedAudit = useCallback(
@@ -197,6 +209,7 @@ export function useAuditWorkspace() {
       try {
         const detail = await getAuditDetail(auditId);
         setActiveAudit(detail);
+        resetTableSelection();
         setActiveView("overview");
         showToast(`Loaded audit: ${detail.audit.filename}`);
       } catch (err: unknown) {
@@ -205,8 +218,17 @@ export function useAuditWorkspace() {
         setIsLoadingAudit(false);
       }
     },
-    [showToast]
+    [resetTableSelection, showToast]
   );
+
+  const handleSelectView = useCallback((view: WorkspaceView) => {
+    setActiveView(view);
+    if (view === "filed") {
+      setTableFilter("FILED");
+    } else if (view === "overview") {
+      setTableFilter((prev) => (prev === "FILED" ? "ALL" : prev));
+    }
+  }, []);
 
   const joinedOrders = useMemo<OrderWithDiscrepancies[]>(() => {
     if (!activeAudit) return [];
@@ -222,6 +244,29 @@ export function useAuditWorkspace() {
     }));
   }, [activeAudit]);
 
+  const openOrderCopilot = useCallback(
+    (orderId: string, discrepancyId?: string) => {
+      setSelectedOrderId(orderId);
+      if (discrepancyId) {
+        setSelectedDiscrepancyId(discrepancyId);
+        return;
+      }
+      const match = joinedOrders.find((item) => item.order.id === orderId);
+      setSelectedDiscrepancyId(match?.discrepancies[0]?.discrepancy_id ?? null);
+    },
+    [joinedOrders]
+  );
+
+  const closeCopilot = useCallback(() => {
+    setSelectedOrderId(null);
+    setSelectedDiscrepancyId(null);
+  }, []);
+
+  const selectedEntry = useMemo<OrderWithDiscrepancies | null>(() => {
+    if (!selectedOrderId) return null;
+    return joinedOrders.find((item) => item.order.id === selectedOrderId) ?? null;
+  }, [joinedOrders, selectedOrderId]);
+
   const filedCount = useMemo(() => {
     if (!activeAudit) return 0;
     return activeAudit.discrepancies.filter((d) => d.status === "FILED").length;
@@ -233,13 +278,23 @@ export function useAuditWorkspace() {
     lang,
     setLang,
     activeView,
-    setActiveView,
+    setActiveView: handleSelectView,
+    tableFilter,
+    setTableFilter,
+    searchQuery,
+    setSearchQuery,
     health,
     healthError,
     recentAudits,
     activeAudit,
     setActiveAudit,
     joinedOrders,
+    selectedEntry,
+    selectedOrderId,
+    selectedDiscrepancyId,
+    setSelectedDiscrepancyId,
+    openOrderCopilot,
+    closeCopilot,
     filedCount,
     isInitializing,
     isLoadingAudit,

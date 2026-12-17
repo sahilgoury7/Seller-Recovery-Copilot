@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, CheckCircle2, X } from "lucide-react";
 
+import { DeadlineAlertBanner } from "@/components/features/DeadlineAlertBanner";
+import { DiscrepancyTable } from "@/components/features/DiscrepancyTable";
+import { FilterBar } from "@/components/features/FilterBar";
+import { KpiGrid } from "@/components/features/KpiGrid";
 import { UploadAuditView } from "@/components/features/UploadAuditView";
 import { Sidebar } from "@/components/layouts/Sidebar";
 import { TopNav } from "@/components/layouts/TopNav";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useAuditWorkspace } from "@/hooks/useAuditWorkspace";
-import { formatInr } from "@/lib/formatters";
 
 export default function HomePage() {
   const ws = useAuditWorkspace();
@@ -41,7 +44,7 @@ export default function HomePage() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5">
           {ws.isInitializing ? (
             <Card className="p-6 space-y-3 animate-pulse">
               <div className="h-5 w-48 rounded bg-[var(--bg-subtle)]" />
@@ -58,47 +61,86 @@ export default function HomePage() {
               onSelectSavedAudit={(id) => void ws.selectSavedAudit(id)}
             />
           ) : (
-            /* Overview & Filed Views (KPIs, Banner, Table & Drawer built in M3-T3 & M3-T4) */
-            <Card className="p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                    Active Audit ({ws.activeAudit.audit.seller_tier})
-                  </p>
-                  <h2 className="text-lg font-bold">{ws.activeAudit.audit.filename}</h2>
-                </div>
-                <Button variant="secondary" size="sm" onClick={() => ws.setActiveView("upload")}>
-                  New Audit / Demo Store
-                </Button>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[var(--text-muted)]">Total Orders</p>
-                  <p className="text-lg font-bold tabular-nums">{ws.activeAudit.audit.total_orders}</p>
-                </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[var(--text-muted)]">Est. Recoverable</p>
-                  <p className="text-lg font-bold text-[var(--status-success)] tabular-nums">
-                    {formatInr(ws.activeAudit.audit.total_recoverable_inr)}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[var(--text-muted)]">Urgent Claims (≤3d)</p>
-                  <p className="text-lg font-bold text-[var(--status-danger)] tabular-nums">
-                    {ws.activeAudit.audit.urgent_claims_count}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                  <p className="text-[var(--text-muted)]">Volumetric Guard</p>
-                  <p className="text-lg font-bold text-[var(--status-info)] tabular-nums">
-                    {ws.activeAudit.audit.volumetric_verified_orders}
-                  </p>
-                </div>
-              </div>
-            </Card>
+            <>
+              <DeadlineAlertBanner
+                discrepancies={ws.activeAudit.discrepancies}
+                orders={ws.activeAudit.orders}
+                onFilterUrgent={() => ws.setTableFilter("URGENT")}
+                onOpenClaim={(orderId, discId) => ws.openOrderCopilot(orderId, discId)}
+              />
+
+              <KpiGrid
+                audit={ws.activeAudit.audit}
+                discrepancies={ws.activeAudit.discrepancies}
+              />
+
+              {ws.activeAudit.audit.overcharged_orders === 0 && (
+                <Card className="p-4 border-[var(--status-success-border)] bg-[var(--status-success-bg)] flex items-center gap-3 text-xs text-[var(--status-success)] font-semibold">
+                  <CheckCircle2 className="h-5 w-5 shrink-0" />
+                  <span>
+                    Great news! All {ws.activeAudit.audit.total_orders} orders match Flipkart&apos;s
+                    rate card within tolerance.
+                  </span>
+                </Card>
+              )}
+
+              <Card className="overflow-hidden">
+                <FilterBar
+                  auditId={ws.activeAudit.audit.audit_id}
+                  activeFilter={ws.tableFilter}
+                  onChangeFilter={ws.setTableFilter}
+                  searchQuery={ws.searchQuery}
+                  onChangeSearch={ws.setSearchQuery}
+                  joinedOrders={ws.joinedOrders}
+                  actionableCount={
+                    ws.activeAudit.discrepancies.filter((d) => d.urgency_level !== "EXPIRED").length
+                  }
+                />
+                <DiscrepancyTable
+                  entries={ws.joinedOrders}
+                  activeFilter={ws.tableFilter}
+                  searchQuery={ws.searchQuery}
+                  selectedOrderId={ws.selectedOrderId}
+                  onResetFilters={() => {
+                    ws.setTableFilter("ALL");
+                    ws.setSearchQuery("");
+                    if (ws.activeView === "filed") ws.setActiveView("overview");
+                  }}
+                  onInspectOrder={(orderId, discId) => ws.openOrderCopilot(orderId, discId)}
+                />
+              </Card>
+            </>
           )}
         </main>
       </div>
+
+      {/* M3-T3 Temporary Selection Preview Shell (Replaced by full DraftDrawer in M3-T4) */}
+      {ws.selectedEntry && (
+        <div className="fixed inset-y-0 right-0 z-40 w-full sm:w-[440px] border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <div>
+                <p className="text-xs font-mono text-[var(--text-muted)]">
+                  {ws.selectedEntry.order.sku}
+                </p>
+                <h3 className="text-base font-bold">
+                  {ws.selectedEntry.order.order_item_id} — {ws.selectedEntry.order.product_title}
+                </h3>
+              </div>
+              <Button variant="ghost" size="sm" onClick={ws.closeCopilot} aria-label="Close">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {ws.selectedEntry.order.verdict_reason}
+            </p>
+          </div>
+          <p className="text-xs text-[var(--text-muted)]">
+            Full Claim Copilot Drawer (Math Proof, Policy RAG, Groq Draft &amp; Checklist) lands in
+            next task M3-T4.
+          </p>
+        </div>
+      )}
 
       {ws.toastMessage && (
         <div
