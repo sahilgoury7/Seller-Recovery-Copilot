@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 2 (`M2-T2` Done; ready for `M2-T3`).
+**Current Phase:** Phase 2 Execution — Milestone 2 (`M2-T3` Done; ready for `M2-T4`).
 
 ---
 
@@ -22,7 +22,7 @@
 | :--- | :--- | :--- | :--- |
 | **M2-T1** | Metadata-Filtered BM25 Policy Retriever | Done | Verified 29/29 `pytest` & `ruff` clean (`policy_rag.py` strict metadata isolation + Okapi BM25) |
 | **M2-T2** | Groq Draft Generator + Fallback Chain | Done | Verified 33/33 `pytest`, `ruff` clean, + live Groq `openai/gpt-oss-20b` & fallback `qwen/qwen3.8-27b` |
-| **M2-T3** | Audit, Draft, Status, CSV Export & Claim Package Endpoints | To do | Includes SQLite draft caching, `.txt` Claim Pack, & CSV formula guard |
+| **M2-T3** | Audit, Draft, Status, CSV Export & Claim Package Endpoints | Done | Verified 36/36 `pytest` & `ruff` clean (all 8 endpoints, SQLite draft cache, `.txt` pack, CSV injection guard) |
 | **M2-T4** | Backend Lint, Benchmark Eval & Full Pytest Verification | To do | `ruff check`, `pytest`, + `test_benchmark_eval.py` |
 
 ### Milestone 3: Next.js Frontend Dashboard & Copilot Workspace

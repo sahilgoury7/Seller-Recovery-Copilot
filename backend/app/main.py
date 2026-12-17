@@ -3,12 +3,16 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db.database import init_db
+from app.routers.audits import build_validation_error_payload
+from app.routers.audits import router as audits_router
 from app.routers.health import router as health_router
+from app.services.ingestion import IngestionValidationError
 
 
 @asynccontextmanager
@@ -37,7 +41,15 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @application.exception_handler(IngestionValidationError)
+    async def ingestion_error_handler(
+        _request: Request,
+        exc: IngestionValidationError,
+    ) -> JSONResponse:
+        return JSONResponse(status_code=422, content=build_validation_error_payload(exc))
+
     application.include_router(health_router, prefix="/api/v1")
+    application.include_router(audits_router, prefix="/api/v1")
 
     @application.get("/", tags=["root"])
     def root() -> dict[str, str]:
