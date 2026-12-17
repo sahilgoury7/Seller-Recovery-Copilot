@@ -2,7 +2,7 @@
 
 **Project:** Seller Recovery Copilot  
 **Last Updated:** 2026-12-17  
-**Current Phase:** Phase 2 Execution — Milestone 2 COMPLETE (`M2-T1`–`M2-T4` Done; waiting for confirmation to start Milestone 3 `M3-T1`).
+**Current Phase:** Phase 2 Execution — Milestone 3 (`M3-T1` Done; ready for `M3-T2`).
 
 ---
 
@@ -28,10 +28,10 @@
 ### Milestone 3: Next.js Frontend Dashboard & Copilot Workspace
 | Task ID | Task Title | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| **M3-T1** | Next.js 16 + Tailwind CSS v4 Setup & Typed API Client | To do | Node v24.14.0 verified available |
-| **M3-T2** | TopNav, Onboarding Hero & Upload Panel | To do | 1-click Demo CTA + Custom CSV/XLSX upload |
-| **M3-T3** | Claim Deadline Alert Banner, KPI Cards, Filters & Audit Table | To do | `DeadlineAlertBanner`, urgency badges, Volumetric Verified pills, CSV export |
-| **M3-T4** | Slide-Over Claim Copilot Drawer | To do | Deadline Alert card, Math proof, Policy proof + URL, Hinglish/English toggle, Claim Pack, Checklist |
+| **M3-T1** | Next.js 16 + Tailwind CSS v4 Setup, Light/Dark Tokens & Typed API Client | Done | Verified `tsc --noEmit`, `eslint`, & `next build` (`16.5.3 Turbopack`) 0 errors |
+| **M3-T2** | Sidebar (3 Views + Theme Toggle), TopNav & Split Upload/Demo Screen | To do | 2-col Upload (`Max 5 MB`) + Highlighted Demo Store card + Recent pills |
+| **M3-T3** | Deadline Alert Banner, Bento KPIs (Mini-Bars), Filters & Joined Orders Table | To do | Joins `orders[]` + `discrepancies[]`, `WEIGHTS`, `EVIDENCE`, `View / Pack` |
+| **M3-T4** | Slide-Over Claim Copilot Drawer & Toast Feedback | To do | Side-by-side `Expected` vs `Billed` + GST bar, `OI9006` switcher, toast |
 
 ### Milestone 4: End-to-End Testing, Polish, Deploy Config & Pitch README
 | Task ID | Task Title | Status | Notes |
@@ -54,6 +54,7 @@
 | 2026-12-17 | **Hybrid Upgrade (ChatGPT Doc Comparison)** | Adopted conservative "Estimated Potential Recoverable" framing, `INSUFFICIENT_EVIDENCE` / `VERIFIED_ELIGIBLE` states, `claim_start_event` + policy `source_url`, downloadable `.txt` Claim Pack, and deterministic benchmark eval suite. Rejected `LangGraph + ChromaDB + Gemini Embeddings + Streamlit + Ragas` to keep ₹0 single-key Groq budget, Python 3.14 safety, and pro-level Next.js UI. |
 | 2026-12-17 | **Multi-Hackathon White-Label & Local Dev Docs** | Added env-driven branding (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_HACKATHON_BADGE`, `GROQ_CUSTOM_PROMPT_ADDON`) so 2–3 hackathon deployments need only `.env` / branch overrides; `docs/08_DeveloperGuide.md` will be kept strictly local via `.gitignore` and never pushed to GitHub (`https://github.com/sahilgoury7/Seller-Recovery-Copilot.git`). |
 | 2026-12-17 | **Groq Live Model Roster Verification** | Probed live Groq Console models: updated default `GROQ_FALLBACK_MODEL` from deprecated `llama-3.1-8b-instant` (404) to `qwen/qwen3.8-27b` alongside `openai/gpt-oss-20b` (primary) and `openai/gpt-oss-120b`. |
+| 2026-12-17 | **Finalized Frontend Layout Scope (M3)** | Adopted 3-item Sidebar (`Audit Overview`, `Upload & Demo`, `Filed Claims`), Light-first + Dark toggle via Tailwind v4 CSS vars, 2-col Split Upload (`Max 5 MB`) + Demo Card, KPI mini-bars, joined `orders[]` + `discrepancies[]` table (handling compound `OI9006`), and side-by-side math cards in `DraftDrawer`. Dropped `Policy Rules` sidebar stub and fake `Receipt` modal. |
 
 ---
 

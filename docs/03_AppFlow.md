@@ -9,35 +9,37 @@
 
 ## 1. Screens & Major UI Regions
 
-Rather than scattering the user across 6 disconnected routes, the app uses a clean **Focused Workspace Architecture** (`/`) with modular panels and a slide-over **Claim Copilot Drawer**:
+The app uses a crisp **Light-first Fintech SaaS Shell** (with a persistent **Light / Dark mode** toggle) organized around a 3-zone desktop layout (`Sidebar` + `Main Workspace` + `Slide-Over Claim Copilot Drawer`):
 
-1. **Top Navigation & Health Bar (`TopNav`)**
-   - Brand title (`Seller Recovery Copilot` — Flipkart Edition) + deterministic audit badge (`"Hisaab Python • Proof AI"`).
-   - Language explanation preference toggle (`Hinglish` / `English`).
-   - Recent Audits selector dropdown (loads persisted SQLite audits) + Backend/Groq status pill.
-2. **Onboarding & Upload Hero (`UploadPanel`)**
-   - **Primary CTA:** `"Load Flipkart Demo Store"` (1-click instant audit).
-   - **Custom Upload Dropzone:** `Settlement Report (.csv / .xlsx)` (required) + `SKU Weight & Dimensions (.csv / .xlsx)` (optional; falls back to settlement columns or default category weights if omitted) + `Seller Tier` selector (`Bronze`, `Silver`, `Gold`, `Platinum`) + `Reference Date` picker (defaults to today).
-   - Downloadable CSV template helper link (`Sample Format Guide`).
+1. **Compact Left Sidebar (`Sidebar`) & Top Header Bar (`TopNav`)**
+   - **Sidebar (3 real views, zero dead links):** `Audit Overview`, `Upload & Demo`, `Filed Claims` (filters Overview to `FILED`), plus bottom `Light / Dark` theme switch.
+   - **TopNav:** Dynamic brand title (`NEXT_PUBLIC_APP_NAME` via `lib/branding.ts`), indigo badge (`"Hisaab Python • Proof AI"`), global `Hinglish | English` segmented pill switch, `Recent Audits` dropdown, and live `Backend + Groq Live` status pill.
+2. **Dedicated 2-Column Onboarding & Upload Screen (`UploadAuditView`)**
+   - Shown automatically on first load when 0 saved audits exist (or anytime via `Upload & Demo`).
+   - **Left Card (~60%) — Upload Audit:** Drag-drop `.csv` / `.xlsx` (`Max 5 MB` / `5,000 rows`), optional `SKU Weight & Dimensions` file, `Seller Tier` pill selector (`Bronze`, `Silver`, `Gold`, `Platinum`), `Reference Date` picker, and inline red validation banner on missing columns.
+   - **Right Card (~40%) — Highlighted Instant Demo Card:** `"3-Min Hackathon Demo"` badge, 3 verification checkmarks, urgent `OI9003` callout, and prominent **`"Load Flipkart Demo Store"`** CTA.
+   - **Bottom Strip:** Clickable `Recent Audits (SQLite)` pills showing filename, order count, recoverable `₹`, and urgent count.
 3. **Claim Deadline Alert Banner (`DeadlineAlertBanner`)**
-   - Prominent top alert strip displayed automatically whenever any order has `CRITICAL` (`<= 3 days`), `WARNING` (`<= 7 days`), or `EXPIRED` claims.
-   - Highlights nearest expiring claim (`Order Item ID`, exact deadline date, days left, and ₹ at risk) with a 1-click **"Review Urgent Claims"** filter CTA and **"Open Nearest Expiring Claim"** shortcut.
+   - Prominent top alert strip displayed automatically on `Audit Overview` whenever any order has `CRITICAL` (`<= 3 days`), `WARNING` (`<= 7 days`), or `EXPIRED` claims.
+   - Highlights nearest expiring claim (`Order Item ID`, exact deadline date, days left, and ₹ at risk) with a 1-click **"Filter Urgent"** button and **"Open Nearest Expiring Claim"** CTA.
 4. **Recovery Overview Dashboard (`KpiGrid` + `FilterBar`)**
-   - **4 KPI Cards:**
+   - **4 Bento KPI Cards:**
      1. `Estimated Potential Recoverable (₹)` — Conservative sum of actionable overcharges (`CRITICAL + WARNING + SAFE`, excluding `EXPIRED` and `INSUFFICIENT_EVIDENCE`), paired with an advisory disclaimer (*"Marketplace approval not guaranteed; seller reviews & submits"*).
-     2. `Urgent Claims (≤3 Days)` — Count + ₹ at risk before Flipkart's deadline closes.
-     3. `Actionable Discrepancies` — Weight Slab vs. Commission % count split.
-     4. `False-Positives Prevented` — Orders audited & verified as legitimate (e.g., valid volumetric weight or correct slab), proving math accuracy.
-   - **Filters & Actions:** Filter pills (`All Orders`, `Overcharged Only`, `Urgent (≤3d)`, `Volumetric Verified (Safe)`, `Needs Weight Data`), Search by Order/SKU ID, and `"Export Claims CSV"` button.
+     2. `Urgent Claims (≤3 Days)` — Count + ₹ at risk + inline crimson progress bar showing expiring claims.
+     3. `Actionable Discrepancies` — Count + inline horizontal stacked bar (`Weight` vs `Commission` split).
+     4. `False-Positives Prevented` — Orders audited & verified as legitimate (`VOLUMETRIC_VERIFIED`), proving math accuracy.
+   - **Filters & Actions:** Filter pills with live counts (`All`, `Overcharged`, `Urgent ≤3d`, `Volumetric Safe`, `Needs Weight`), Search by Order/SKU ID, and `"Export CSV"` button.
 5. **Reconciliation Audit Table (`DiscrepancyTable`)**
-   - Shows every audited order row with: `Order Item ID`, `SKU & Category`, `Issue Type` (`Weight Slab` / `Commission %` / `Insufficient Evidence` / `Clean (Volumetric Guard)` / `Clean`), `Expected vs. Billed (₹)`, `Est. Recoverable (₹)`, `Deadline Countdown Badge` (`2d left • CRITICAL`, `EXPIRED`, etc.), `Eligibility & Claim Status`, and action button (`"Open Copilot"` or `"View Math"`).
+   - Iterates `orders[]` joined with `discrepancies[]` so all 12 cases (including compound `OI9006`, `VOLUMETRIC_VERIFIED`, `INSUFFICIENT_EVIDENCE`, `EXPIRED`, `CLEAN`) render accurately.
+   - Columns: `ORDER ID / SKU`, `DISCREPANCY` (amount + type / `Vol. Safe` shield / `Missing`), `WEIGHTS` (`dead → billed slab` / `Add data`), `SLA / DEADLINE`, `EVIDENCE` (`X/3 Docs` / `Verified` / `Missing`), and `ACTION` (`Viewing` highlight when open, `Open`, `Inspect`, or `View / Pack` for filed orders).
 6. **Slide-Over Claim Copilot Drawer (`DraftDrawer`)**
+   - **Compound-Order Switcher:** When an order has 2 discrepancies (`OI9006`), renders a 2-pill selector (`Weight Overcharge` | `Commission Overcharge`).
    - **Deadline Alert Header Card:** Shows exact `Claim Deadline Date`, `Days Remaining` countdown, `Claim Start Event`, and urgent alert state (`CRITICAL` / `WARNING` / `SAFE` / `EXPIRED`) right at the top of the drawer.
-   - **Section A — Deterministic Math Proof (Python):** Side-by-side table (`Dead Weight vs Volumetric Weight`, `Billable Weight`, `Expected Slab`, `Billed Slab`, `Base Fee`, `18% GST`, `Estimated Overcharge ₹`) or missing-fields alert when `INSUFFICIENT_EVIDENCE`.
-   - **Section B — Official Flipkart Policy Citation (RAG):** Policy ID, Clause Title, Claim Start Event (`Order Delivery / Billing` or `Settlement Cycle`), Claim Window (`14 Days` / `30 Days`), exact rule summary, and clickable Seller Hub reference URL.
+   - **Section A — Deterministic Math Proof (Python):** Side-by-side `Expected` vs `Billed` comparison cards (`Dead vs Volumetric Weight`, `Slab`, `ex-GST`) above a highlighted `Diff + 18% GST` summary bar (or missing-fields alert when `INSUFFICIENT_EVIDENCE`).
+   - **Section B — Official Flipkart Policy Citation (RAG):** Policy ID, Clause Title, Claim Start Event (`Order Delivery / Billing` or `Settlement Cycle`), Claim Window (`14 Days` / `30 Days`), exact rule summary, and clickable full Seller Hub reference URL (`target="_blank"`).
    - **Section C — Seller Explanation (Hinglish / English toggle):** Plain-language breakdown of *why* the deduction looks wrong and what to check before raising a ticket.
-   - **Section D — 1-Click Formal English Ticket Draft & Claim Pack:** Editable Subject + Body populated with exact `Order Item ID`, math proof, and policy citation, plus `"Copy Ticket"`, `"Download Claim Pack (.txt)"`, and `"Regenerate"` buttons.
-   - **Section E — Interactive Evidence Checklist & Claim Status:** Checkboxes (`Weighing scale photo with visible parcel`, `Visible Flipkart shipping label`, `Packed L×B×H tape photo`, `Seller Hub SKU rate snapshot`) persisted via `PATCH /status` (auto-computing `VERIFIED_ELIGIBLE` when required items are checked), plus status buttons (`Mark Ready to File`, `Mark Filed`, `Dismiss`).
+   - **Section D — 1-Click Formal English Ticket Draft & Claim Pack:** Editable Subject + Body populated with exact `Order Item ID`, math proof, and policy citation, plus compact `"Copy Ticket"` (triggers dark-slate toast), `"Pack .txt"`, and `"Regenerate"` buttons.
+   - **Section E — Interactive Evidence Checklist & Claim Status:** Checkboxes persisted via `PATCH /status` (auto-computing `VERIFIED_ELIGIBLE` when required items are checked), plus `"Mark Ready"` and `"Mark Filed"` buttons.
 
 ---
 
