@@ -1,0 +1,61 @@
+# 07 — Project Execution Tracker
+
+**Project:** Seller Recovery Copilot  
+**Last Updated:** 2026-12-17  
+**Current Phase:** Phase 2 Execution — Milestone 1 (`M1-T1` Done; ready for `M1-T2`).
+
+---
+
+## 1. Task Status Board
+
+### Milestone 1: Backend Foundation, Sample Data & Deterministic Engine
+| Task ID | Task Title | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **M1-T1** | Project Scaffolding & Env Setup (`backend/`, `/api/v1/health`) | Done | Verified `pytest` (2 passed), `ruff check` clean, live `uvicorn` `/api/v1/health` returned `200 OK` |
+| **M1-T2** | Flipkart Reference Data (`claim_start_event`, `source_url`) & 12-Order Sample Dataset | To do | Anchored around `2026-12-17` with volumetric guard cases |
+| **M1-T3** | SQLite Schema & Repository Layer | To do | Stdlib `sqlite3`, parameterized queries |
+| **M1-T4** | CSV/XLSX Ingestion & Alias Normalizer | To do | Supports `.csv` and `.xlsx` up to 5MB / 5,000 rows |
+| **M1-T5** | Deterministic Pandas Reconciliation & Deadline Engine | To do | 18% GST separation, `₹1.00` tolerance, `INSUFFICIENT_EVIDENCE` guard, 14d/30d windows |
+
+### Milestone 2: Policy RAG, Groq AI Copilot & Complete Backend APIs
+| Task ID | Task Title | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **M2-T1** | Metadata-Filtered BM25 Policy Retriever | To do | Lightweight pure-Python BM25 over `flipkart_policies.json` |
+| **M2-T2** | Groq Draft Generator + Fallback Chain | To do | Primary -> Fallback -> Deterministic Template Fallback |
+| **M2-T3** | Audit, Draft, Status, CSV Export & Claim Package Endpoints | To do | Includes SQLite draft caching, `.txt` Claim Pack, & CSV formula guard |
+| **M2-T4** | Backend Lint, Benchmark Eval & Full Pytest Verification | To do | `ruff check`, `pytest`, + `test_benchmark_eval.py` |
+
+### Milestone 3: Next.js Frontend Dashboard & Copilot Workspace
+| Task ID | Task Title | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **M3-T1** | Next.js 16 + Tailwind CSS v4 Setup & Typed API Client | To do | Node v24.14.0 verified available |
+| **M3-T2** | TopNav, Onboarding Hero & Upload Panel | To do | 1-click Demo CTA + Custom CSV/XLSX upload |
+| **M3-T3** | Claim Deadline Alert Banner, KPI Cards, Filters & Audit Table | To do | `DeadlineAlertBanner`, urgency badges, Volumetric Verified pills, CSV export |
+| **M3-T4** | Slide-Over Claim Copilot Drawer | To do | Deadline Alert card, Math proof, Policy proof + URL, Hinglish/English toggle, Claim Pack, Checklist |
+
+### Milestone 4: End-to-End Testing, Polish, Deploy Config & Pitch README
+| Task ID | Task Title | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **M4-T1** | Responsive Polish & UI State Edge-Case Verification | To do | `tsc --noEmit`, `npm run lint`, `npm run build` |
+| **M4-T2** | Deployment Readiness & Live Smoke Verification | To do | Full 3-minute demo script dry run |
+| **M4-T3** | Hackathon README, 3-Minute Demo Script, Pitch & Judge Q&A | To do | Repo root `README.md` |
+
+---
+
+## 2. Key Product & Architecture Decisions
+
+| Date | Decision | Rationale |
+| :--- | :--- | :--- |
+| 2026-12-17 | **Primary Marketplace = Flipkart (Non-FBF Standard)** | Focused depth beats shallow multi-marketplace demos in a 2–3 day solo hackathon; modular design allows Amazon/Meesho adapters later. |
+| 2026-12-17 | **MVP Checks = Weight Slab + Commission % + Deadlines** | Highest ROI & clearest math proof; protects demo against false positives via Volumetric Weight (`L×B×H/5000`) & 18% GST separation. |
+| 2026-12-17 | **Tech Stack = Next.js 16 (Tailwind v4) + FastAPI (Python 3.14 + Pandas + SQLite)** | Pro-level SaaS UI polish for competitive judging + deterministic Python math + zero DB setup cost. |
+| 2026-12-17 | **AI Stack = Metadata-Filtered BM25 RAG + Groq Free Tier** | ₹0 budget; avoids heavy PyTorch/Chroma issues on Python 3.14 & free containers; includes automatic fallback chain + template safety. |
+| 2026-12-17 | **Bilingual Output Split** | Seller Hub ticket drafts stay formal **English** (for ticket acceptance), while seller explanations support **Hinglish / English** toggle. |
+| 2026-12-17 | **Hybrid Upgrade (ChatGPT Doc Comparison)** | Adopted conservative "Estimated Potential Recoverable" framing, `INSUFFICIENT_EVIDENCE` / `VERIFIED_ELIGIBLE` states, `claim_start_event` + policy `source_url`, downloadable `.txt` Claim Pack, and deterministic benchmark eval suite. Rejected `LangGraph + ChromaDB + Gemini Embeddings + Streamlit + Ragas` to keep ₹0 single-key Groq budget, Python 3.14 safety, and pro-level Next.js UI. |
+| 2026-12-17 | **Multi-Hackathon White-Label & Local Dev Docs** | Added env-driven branding (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_HACKATHON_BADGE`, `GROQ_CUSTOM_PROMPT_ADDON`) so 2–3 hackathon deployments need only `.env` / branch overrides; `docs/08_DeveloperGuide.md` will be kept strictly local via `.gitignore` and never pushed to GitHub (`https://github.com/sahilgoury7/Seller-Recovery-Copilot.git`). |
+
+---
+
+## 3. Known Bugs / Open Blockers
+
+- *None yet — Phase 2 has not started.*
